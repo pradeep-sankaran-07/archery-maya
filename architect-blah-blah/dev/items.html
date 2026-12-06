@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>items gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; font-family: Barlow, system-ui, sans-serif; background: #14181c; color: #dfe4e8; }
+  h2 { margin: 14px 16px 6px; font-size: 16px; }
+  .panel { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; }
+  .dark { background: #232a31; } .light { background: #fff; color: #232a31; }
+  .cell { width: 108px; text-align: center; font-size: 12px; }
+  .cell img { width: 96px; height: 96px; display: block; margin: 0 auto 2px; }
+  #furn { background: #e9e4d8; display: block; }
+</style>
+</head>
+<body>
+<h2>Icons on slate</h2><div id="dark" class="panel dark"></div>
+<h2>Icons on white</h2><div id="light" class="panel light"></div>
+<h2>Catalogue cards (furnitureURL)</h2><div id="cards" class="panel dark"></div>
+<h2>Furniture at 60 px per metre, every colour</h2><canvas id="furn"></canvas>
+<script type="module">
+import { FURNITURE, drawFurniture, furnitureURL, iconURL, ICON_IDS, registerIcon } from '../src/art/items.js';
+
+const VARIANTS = [
+  ...ICON_IDS.map((id) => [id, {}]),
+  ['bricks', { color: 'sand' }], ['bricks', { color: 'grey' }], ['bricks', { color: 'white' }],
+  ['cladding', { color: 'red' }], ['cladding', { color: 'white' }], ['cladding', { color: 'blue' }], ['cladding', { color: 'yellow' }],
+  ['paint', { color: '#4f86c2' }], ['roller', { color: '#c4543c' }], ['door', {}], ['unknown_thing', {}],
+];
+for (const host of ['dark', 'light']) {
+  const el = document.getElementById(host);
+  for (const [id, o] of VARIANTS) {
+    const d = document.createElement('div'); d.className = 'cell';
+    d.innerHTML = `<img src="${iconURL(id, 96, o)}"><div>${id}${o.color ? ' ' + o.color : ''}</div>`;
+    el.appendChild(d);
+  }
+}
+const cards = document.getElementById('cards');
+for (const f of FURNITURE) {
+  const d = document.createElement('div'); d.className = 'cell';
+  d.innerHTML = `<img src="${furnitureURL(f.id, f.colors[0], 96)}" style="background:#2e3740;border-radius:8px"><div>${f.name} ${f.price} kr</div>`;
+  cards.appendChild(d);
+}
+
+// furniture rows
+const S = 60; const W = 1500; const ROWH = 2.5 * S;
+const items = [];
+for (const f of FURNITURE) f.colors.forEach((c, i) => items.push([f, c, i]));
+let x = 0.3; let row = 0; const placed = [];
+for (const [f, c, i] of items) {
+  if ((x + f.w + 0.3) * S > W) { x = 0.3; row++; }
+  placed.push([f, c, i, x, row]); x += f.w + 0.3;
+}
+const cv = document.getElementById('furn');
+const H = (row + 1) * ROWH + 20;
+cv.width = W * 2; cv.height = H * 2; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const g = cv.getContext('2d'); g.scale(2, 2);
+for (let r = 0; r <= row; r++) {
+  const fy = (r + 1) * ROWH - 30;
+  g.fillStyle = '#e9e4d8'; g.fillRect(0, r * ROWH, W, ROWH);
+  g.fillStyle = '#b8875a'; g.fillRect(0, fy, W, 30);
+  g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(0, fy, W, 1);
+}
+for (const [f, c, i, px, r] of placed) {
+  const fy = (r + 1) * ROWH - 30;
+  g.save();
+  if (f.mount === 'ceiling') g.translate(px * S, r * ROWH + 6);
+  else if (f.mount === 'wall') g.translate(px * S, fy - 1.2 * S);
+  else if (f.mount === 'rug') g.translate(px * S, fy + 22);
+  else g.translate(px * S, fy);
+  g.scale(S, S);
+  drawFurniture(g, f.id, c, { lit: i === 1 });
+  g.restore();
+  g.fillStyle = '#333'; g.font = '11px Barlow, sans-serif'; g.fillText(i === 0 ? f.id : '', px * S, r * ROWH + 14 + (f.mount === 'ceiling' ? 50 : 0));
+}
+window.__done = true;
+</script>
+</body>
+</html>

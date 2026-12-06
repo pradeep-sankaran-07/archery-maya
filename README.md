@@ -22,6 +22,14 @@ Story math for an 8-year-old: times tables and two-step word problems from the L
 
 Source and question bank: [`math-quest/`](math-quest/).
 
+## 🏠 Also here: Architect Blah-Blah
+
+A house-building game designed with Maya (8): pick a place in the world, find a plot and mark it, draw the blueprint, buy the materials, build the house in the right order with two helpers (foundation, walls, roof, windows, pipes and wires, insulation, paint, floors), furnish it and hand the keys to the owner. Voice and subtitles guide every step.
+
+**[https://pradeep-sankaran-07.github.io/archery-maya/architect-blah-blah/](https://pradeep-sankaran-07.github.io/archery-maya/architect-blah-blah/)**
+
+Source and design notes: [`architect-blah-blah/`](architect-blah-blah/).
+
 ## Controls
 
 - `←` / `→` &nbsp; walk
@@ -59,9 +67,10 @@ Three hearts. Death respawns you at the last checkpoint with full hearts — nev
 ```
 npm install
 npm run dev    # http://localhost:5174
-npm run build  # production build into dist/ (all three games)
+npm run build  # production build into dist/ (all four games)
 npm run dev:football  # Football Blah-Blah on http://localhost:5175
 npm run dev:math      # Math Quest on http://localhost:5176
+npm run dev:architect # Architect Blah-Blah on http://localhost:5177
 ```
 
 ## Tech
