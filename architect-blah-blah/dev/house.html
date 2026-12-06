@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>house dev</title>
+<body style="margin:0;background:#9fc0d8">
+<canvas id="c" width="2400" height="2000" style="width:1200px;height:1000px"></canvas>
+<script type="module">
+import * as H from '../src/art/house.js';
+import { tex } from '../src/art/textures.js';
+const c = document.getElementById('c'); const ctx = c.getContext('2d'); ctx.scale(2,2);
+const g = ctx.createLinearGradient(0,0,0,1000); g.addColorStop(0,'#8db8d6'); g.addColorStop(1,'#dfeaf0'); ctx.fillStyle=g; ctx.fillRect(0,0,1200,1000);
+function at(x, y, s, fn){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.fillStyle = tex(ctx,'grass'); ctx.fillRect(-3, H.GROUND, 24, 1.2); fn(); ctx.restore(); }
+const h1 = H.defaultHouse();
+const h2 = H.defaultHouse({ bays:5, floors:2, apex:{x:5,h:3}, wall:'timber', wallColor:'red', roof:'slate', doorStyle:'glass', doorColor:'#ece8de', door:{x:1.2}, windows:[{x:3,floor:0,size:'s'},{x:6.5,floor:0,size:'l'},{x:1.2,floor:1,size:'l'},{x:6.5,floor:1,size:'l'}] });
+const h3 = H.defaultHouse({ bays:3, floors:2, apex:{x:2,h:4}, wall:'brick', wallColor:'sand', roof:'metal', doorStyle:'modern', doorColor:'#27506e', door:{x:0.5}, windows:[{x:3.8,floor:0,size:'s'},{x:0.8,floor:1,size:'s'},{x:3.8,floor:1,size:'s'}], winStyle:'black' });
+at(40, 300, 30, ()=> H.drawExterior(ctx, h1, H.fullProgress(h1)));
+at(420, 300, 30, ()=> H.drawExterior(ctx, h2, H.fullProgress(h2)));
+at(860, 300, 30, ()=> H.drawExterior(ctx, h3, H.fullProgress(h3)));
+// partial builds
+const p1 = H.emptyProgress(); ['t0','t1','t2'].forEach(k=>p1.trench[k]=1); ['c0','c1'].forEach(k=>p1.found[k]=1);
+at(40, 560, 30, ()=> H.drawExterior(ctx, h1, p1));
+const p2 = H.fullProgress(h2); p2.wall = {}; p2.cover={}; p2.wins={}; p2.door=false; ['w0_0_0','w0_0_1','w0_0_2','w0_1_0'].forEach(k=>p2.wall[k]=1); p2.beams={tie:1,rl:1,rr:1,post:1,b0:1};
+at(420, 560, 30, ()=> H.drawExterior(ctx, h2, p2));
+const p3 = H.fullProgress(h3); p3.cover={t0_0:1,t0_1:1,t1_0:1}; p3.wins={win0:1}; p3.door=false; delete p3.wall.gable; delete p3.wall.w1_1_2;
+at(860, 560, 30, ()=> H.drawExterior(ctx, h3, p3));
+// interiors
+const q1 = H.fullProgress(h1, {lights:true}); q1.paint.r0={color:'teal',done:true}; q1.paint.r1={color:'peach',done:true};
+at(40, 900, 34, ()=> H.drawInterior(ctx, h1, q1, {}));
+const q2 = H.fullProgress(h2); q2.brd={r0:1}; q2.ins={r0:1,r1:1}; q2.paint={}; q2.flr={}; 
+at(420, 900, 34, ()=> H.drawInterior(ctx, h2, q2, {}));
+const q3 = H.fullProgress(h3, {lights:true}); q3.paint.r2={color:'pink', cells:Array.from({length:32},(_, i)=> i<19?1:0)};
+at(860, 900, 34, ()=> H.drawInterior(ctx, h3, q3, {}));
+window.__done = true;
+</script>

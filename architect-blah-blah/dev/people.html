@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>People gallery</title>
+<style>
+  body { margin: 0; padding: 16px; background: #cfdbe4; font: 13px system-ui, sans-serif; color: #223; }
+  h3 { margin: 14px 0 6px; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .p { text-align: center; }
+  .p img { display: block; width: 96px; height: 96px; }
+  canvas { display: block; background: linear-gradient(#dbe6ee 0 80%, #a9b79a 80% 100%); border-radius: 6px; }
+</style>
+</head>
+<body>
+<h3>Portraits</h3><div class="row" id="portraits"></div>
+<h3>Portraits with hard hat (and vest, on a circle)</h3><div class="row" id="portraits2"></div>
+<h3>Small portraits (40 px)</h3><div class="row" id="portraits3"></div>
+<h3>Poses at 100 px per metre</h3><canvas id="big"></canvas>
+<h3>Poses at 25 px per metre</h3><canvas id="small"></canvas>
+<script type="module">
+import { CHARACTERS } from '../../src/config.js';
+import { drawPerson, portraitURL, personHeight } from '../src/art/people.js';
+
+const by = (id) => CHARACTERS.find((c) => c.id === id);
+const ids = ['maya', 'lily', 'karen', 'pradeep', 'thatha', 'paati', 'lolo', 'lola', 'benji', 'tejas', 'dk', 'albert'];
+const add = (el, id, size, o) => {
+  const d = document.createElement('div'); d.className = 'p';
+  d.innerHTML = `<img src="${portraitURL(by(id), size, o)}" style="width:${size}px;height:${size}px"><div>${size > 50 ? by(id).name : ''}</div>`;
+  document.getElementById(el).appendChild(d);
+};
+ids.forEach((id) => add('portraits', id, 96, {}));
+ids.forEach((id) => add('portraits2', id, 96, { hat: true, vest: true, bg: '#2b3440' }));
+ids.forEach((id) => add('portraits3', id, 40, { hat: true, bg: '#eef2f5' }));
+
+const POSES = ['idle', 'walk', 'carry', 'work', 'hammer', 'paint', 'dig', 'cheer', 'ask', 'climb', 'point'];
+const EXTRA = [
+  { pose: 'carry', carry: 'plank', label: 'carry plank' },
+  { pose: 'carry', carry: 'bucket', label: 'carry bucket' },
+  { pose: 'work', tool: 'trowel', high: true, label: 'work high' },
+  { pose: 'walk', dir: -1, label: 'walk left' },
+];
+const cols = [...POSES.map((p) => ({ pose: p, label: p })), ...EXTRA];
+const chars = [by('pradeep'), by('maya'), by('benji'), by('paati'), by('tejas')];
+const frozen = new URLSearchParams(location.search).get('t');
+
+function setup(id, ppm, rows) {
+  const c = document.getElementById(id);
+  const cw = 1.25 * ppm; const rh = 2.25 * ppm;
+  const dpr = 2;
+  c.width = cols.length * cw * dpr; c.height = rows.length * rh * dpr;
+  c.style.width = `${cols.length * cw}px`; c.style.height = `${rows.length * rh}px`;
+  const ctx = c.getContext('2d');
+  return (t) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, c.width, c.height);
+    rows.forEach((ch, r) => {
+      cols.forEach((col, i) => {
+        ctx.save();
+        ctx.translate(i * cw + cw * 0.42, (r + 1) * rh - 0.22 * ppm);
+        if (ppm > 50 && r === 0) { ctx.fillStyle = '#334'; ctx.font = '11px system-ui'; ctx.fillText(col.label, -cw * 0.38, -rh + 0.34 * ppm); }
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-cw * 0.4, 0); ctx.lineTo(cw * 0.55, 0); ctx.stroke();
+        ctx.scale(ppm, ppm);
+        drawPerson(ctx, ch, { ...col, t, rollerColor: '#6f9ccf' });
+        ctx.restore();
+      });
+    });
+  };
+}
+const big = setup('big', 100, chars);
+const small = setup('small', 25, chars.slice(0, 3));
+function frame(ms) {
+  const t = frozen !== null ? Number(frozen) : ms / 1000;
+  big(t); small(t);
+  if (frozen === null) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__ready = true;
+</script>
+</body>
+</html>

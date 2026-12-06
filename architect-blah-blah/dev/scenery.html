@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scenery gallery (dev only)</title>
+<style>
+  body { margin: 0; padding: 12px; background: #23272e; color: #dfe3e8; font: 14px/1.4 system-ui, sans-serif; }
+  h2 { margin: 14px 0 6px; font-size: 15px; font-weight: 600; }
+  canvas { display: block; margin-bottom: 10px; border-radius: 4px; }
+  pre { background: #15181c; padding: 8px; border-radius: 4px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<pre id="perf">measuring…</pre>
+<div id="root"></div>
+<script type="module">
+import { drawBackdrop, drawTree, drawProp, treeFor, groundFill, drawRain, drawSunArc, GROUND, PROP_KINDS } from '../src/art/scenery.js';
+
+const q = new URLSearchParams(location.search);
+const FREEZE = q.has('t') ? parseFloat(q.get('t')) : null;
+const PLACES = ['oslo', 'lofoten', 'chennai', 'palawan', 'alps', 'london'];
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const root = document.getElementById('root');
+
+function mk(w, h, label) {
+  const h2 = document.createElement('h2'); h2.textContent = label; root.appendChild(h2);
+  const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px';
+  root.appendChild(c);
+  const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+  return ctx;
+}
+const propsFor = {
+  oslo: [['mixer', {}], ['pallet', { kind: 'bricks' }], ['sign', { lines: ['FOR SALE', 'Plot 2 · 140 kr'] }]],
+  lofoten: [['truck', { load: 'timber' }], ['cone', {}], ['pallet', { kind: 'timber' }]],
+  chennai: [['digger', {}], ['dirtpile', { w: 2 }], ['wheelbarrow', { load: 'concrete' }]],
+  palawan: [['van', { text: 'DELIVERY' }], ['pallet', { kind: 'bags' }], ['ladder', { h: 3 }]],
+  alps: [['scaffold', { w: 4, h: 4 }], ['pallet', { kind: 'tiles' }], ['sign', { lines: ['SOLD'], color: '#2d5d8a', textColor: '#ffffff' }]],
+  london: [['fence', {}], ['truck', { load: 'mixed' }], ['mixer', {}]],
+};
+
+const scenes = PLACES.map((p) => ({ p, W: 900, H: 380, ctx: mk(900, 380, `${p} (${GROUND[p]})`), ppm: 30 }));
+scenes.push({ p: q.get('small') || 'lofoten', W: 390, H: 300, ctx: mk(390, 300, '390 × 300'), ppm: 22 });
+const strip = mk(1500, 300, 'all props at 60 px per metre');
+const fx = mk(900, 250, 'rain and day-night time-lapse');
+
+function scene(s, t) {
+  const { ctx, p, W, H, ppm } = s; const horizon = Math.round(H * 0.62);
+  const scroll = FREEZE != null ? (q.has('scroll') ? parseFloat(q.get('scroll')) : 0) : t * 30;
+  drawBackdrop(ctx, p, W, H, horizon, scroll, t);
+  const gy = horizon + (H - horizon) * 0.55;
+  const kinds = treeFor(p);
+  kinds.forEach((k, i) => { ctx.save(); ctx.translate(60 + i * 105, gy - 6 + i * 6); ctx.scale(ppm, ppm); drawTree(ctx, k, i + 1, t); ctx.restore(); });
+  let x = W * 0.48;
+  propsFor[p].forEach(([k, o], i) => {
+    ctx.save(); ctx.translate(x, gy + 12); ctx.scale(ppm, ppm); if (k === 'fence' || k === 'scaffold') ctx.translate(-1.2, 0);
+    drawProp(ctx, k, { ...o, t }); ctx.restore();
+    x += (k === 'truck' ? 200 : k === 'van' || k === 'digger' || k === 'scaffold' ? 150 : 95) * (ppm / 30);
+  });
+}
+
+function props(t) {
+  const ctx = strip; const W = 1500; const H = 300; const ppm = 60;
+  ctx.fillStyle = '#b9c6d2'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(0, 250); ctx.scale(ppm, ppm); ctx.fillStyle = groundFill(ctx, 'chennai'); ctx.fillRect(0, 0, W / ppm, 1); ctx.restore();
+  const list = [['mixer', {}, 1.6], ['pallet', { kind: 'bricks' }, 1.6], ['pallet', { kind: 'timber', fill: 0.6 }, 1.5], ['pallet', { kind: 'bags' }, 1.5], ['pallet', { kind: 'tiles' }, 1.5],
+    ['wheelbarrow', { load: 'dirt' }, 1.9], ['cone', {}, 0.8], ['dirtpile', { w: 1.8 }, 2.0], ['ladder', { h: 3.4 }, 1.0], ['digger', {}, 3.4], ['sign', { lines: ['HOME FOR PAATI', 'Architect: Maya', 'Oslo'] }, 2.1]];
+  let x = 1.0;
+  list.forEach(([k, o, w]) => { ctx.save(); ctx.translate((x + w / 2) * ppm, 250); ctx.scale(ppm, ppm); drawProp(ctx, k, { ...o, t }); ctx.restore(); x += w + 0.25; });
+}
+
+function effects(t) {
+  const ctx = fx; const W = 900; const H = 250; const hw = 300;
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); ctx.beginPath(); ctx.rect(i * hw, 0, hw, H); ctx.clip(); ctx.translate(i * hw, 0);
+    drawBackdrop(ctx, ['oslo', 'alps', 'chennai'][i], hw, H, 150, 0, t);
+    if (i === 0) drawRain(ctx, hw, H, t, 1);
+    else drawSunArc(ctx, hw, H, 150, FREEZE != null ? (i === 1 ? 0.5 : 0.2) : ((t * 0.12 + i * 0.3) % 1));
+    ctx.save(); ctx.translate(150, 205); ctx.scale(26, 26); drawProp(ctx, i === 0 ? 'fence' : i === 1 ? 'scaffold' : 'truck', { w: 4, h: 4, load: 'bricks', t }); ctx.restore();
+    ctx.restore();
+  }
+}
+
+function frame(ms) {
+  const t = FREEZE != null ? FREEZE : ms / 1000;
+  scenes.forEach((s) => scene(s, t)); props(t); effects(t);
+  if (FREEZE == null) requestAnimationFrame(frame);
+}
+frame(0);
+
+// timing: 100 calls after the first (which builds the cache)
+const out = [];
+for (const [p, W, H] of [['oslo', 900, 380], ['lofoten', 390, 300], ['london', 900, 380]]) {
+  const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+  const t0 = performance.now(); drawBackdrop(ctx, p, W, H, Math.round(H * 0.62), 0, 0); const first = performance.now() - t0;
+  const t1 = performance.now(); for (let i = 0; i < 100; i++) drawBackdrop(ctx, p, W, H, Math.round(H * 0.62), i * 7, i * 0.016);
+  ctx.getImageData(0, 0, 1, 1); const per = (performance.now() - t1) / 100;
+  out.push(`${p} ${W}x${H}: first ${first.toFixed(1)} ms, then ${per.toFixed(3)} ms per drawBackdrop`);
+}
+{
+  const c = document.createElement('canvas'); c.width = 600; c.height = 400; const ctx = c.getContext('2d'); ctx.translate(300, 380); ctx.scale(40, 40);
+  drawTree(ctx, 'oak', 1, 0); const t1 = performance.now(); for (let i = 0; i < 100; i++) drawTree(ctx, 'oak', 1, i * 0.016);
+  out.push(`drawTree: ${((performance.now() - t1) / 100).toFixed(3)} ms; props: ${PROP_KINDS.join(', ')}`);
+}
+document.getElementById('perf').textContent = out.join('\n');
+window.__done = true;
+</script>
+</body>
+</html>
