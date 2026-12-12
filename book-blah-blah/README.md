@@ -1,0 +1,73 @@
+# Book Blah-Blah
+
+Comic books and drawing books for Maya (8). Everything starts as black line art, like a colouring book, and she colours it in herself.
+
+Play: https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/
+
+## The two books
+
+- **Comic book (purple).** Four short choices first: what kind of story (and where), who is in it, how long (4, 8 or 15 pages) and the title. Then on every page:
+  1. **What happens now?** She picks one of three story cards, says her own idea out loud, or writes it.
+  2. **Scene.** "Set the scene for me" makes a starting picture, or she builds it from the library. Things can be moved, made bigger or smaller, flipped, turned and layered. People get a pose, a face and an outfit.
+  3. **Colour.** The smart crayon keeps colour inside the part she started on and behind anything standing in front. When a part is about 70% coloured in one colour, it fills in neatly. People keep their colours on every page of the book.
+  4. **Words.** She taps a person, then picks one of three lines written for that page, makes her own with word tiles, or records her own voice. There are also thought bubbles, shouts, caption boxes and sound words.
+  5. **Page done.** One friendly suggestion, then the page is inked, given stars, and turns.
+
+  At the end she makes the cover and presses Publish. The book gets reviews from the family and can be read aloud, sent or printed. "Part 2" starts a sequel with the same coloured cast.
+- **Drawing book (blue).** 100 pages, no story. The same library and crayons, with a pencil, a ruler that snaps straight, and an idea button.
+
+## The library
+
+About 175 things, 25 backdrops, all 32 family members (from `src/config.js`) in 6 poses and 6 faces, extras, and 11 outfits. Worlds are bucketed:
+
+- film worlds from Math Quest (`math-quest/src/themes.js`);
+- game worlds from Archery Maya, Football Blah-Blah and Architect Blah-Blah;
+- places from Architect Blah-Blah (`architect-blah-blah/src/data.js`);
+- everyday places.
+
+The search forgives spelling and knows some Norwegian. Book and film characters are not drawn: the search offers their world and a look-alike outfit instead.
+
+Each family member has a look (hair and one feature) in `LOOKS` in `src/art/people.js`, so they can be told apart without colour. Change any line there.
+
+## Rewards
+
+Stars per page, about 30 stickers (which can be stuck on pages and covers), 11 trophies, and unlocks: glitter, neon, gold and rainbow crayons, squared and old-map paper, and two outfits.
+
+## Saving
+
+Everything is saved in the browser (IndexedDB) a moment after each change, and the game opens on the last book and page. The grown-up corner (hold the gear for 2 seconds) can delete books, back up everything to a file, and move a book to another device. On iPhone and iPad, add the game to the Home Screen first: Safari can clear a website's data after a week without a visit.
+
+## Run it
+
+From the repository root:
+
+```
+npm install
+npm run dev:book   # http://localhost:5178
+npm run build      # builds every game into dist/
+```
+
+## Code map
+
+```
+src/main.js            start-up
+src/app.js             screen router, gesture blocking, tap rescue
+src/db.js              IndexedDB: state, books, pages, recordings
+src/audio.js           sound effects, voices, recording, speech to text
+src/ui.js              top bar, subtitles and help, pop-ups, confetti
+src/art/lineart.js     line-art engine: parts, crayon textures, drawing, hit tests
+src/art/people.js      the family as line art: poses, faces, hair, outfits
+src/art/things.js      the library of things
+src/art/scenes.js      backdrops that fit any panel
+src/data/library.js    shelves, worlds and search
+src/data/stories.js    story types, cards, lines, twists, titles
+src/data/rewards.js    stickers, trophies, unlocks
+src/editor/page.js     page model, panels, rendering, free colouring regions
+src/editor/colour.js   the smart crayon
+src/editor/bubbles.js  speech bubbles, captions, sound words
+src/screens/           desk, setup, editor, reader, stickers, grown-up corner
+dev/                   galleries of the art (not part of the build)
+PLAN.md                the plan, the independent review, the test checklist
+```
+
+Each editor page has a `probe()` (on `window.__ed`) that reports where things are on screen, so an automated test can play a whole book with real touch input.

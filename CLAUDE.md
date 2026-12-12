@@ -1,6 +1,6 @@
 # Working in this repo
 
-Games for Maya (8), made with her dad: Archery Maya (repo root), Football Blah-Blah, Math Quest and Architect Blah-Blah. Each game is its own Vite app in its own folder. `npm run build` builds all of them into `dist/`, and GitHub Pages deploys from `main` only, so nothing is playable until it is merged.
+Games for Maya (8), made with her dad: Archery Maya (repo root), Football Blah-Blah, Math Quest, Architect Blah-Blah and Book Blah-Blah. Each game is its own Vite app in its own folder. `npm run build` builds all of them into `dist/`, and GitHub Pages deploys from `main` only, so nothing is playable until it is merged.
 
 ## Finish means merged and live
 
