@@ -26,9 +26,17 @@ When every Level 1 question in a world is solved, **Level 2** opens there (with 
 
 Level 2 is a small step up: every world uses 15 different kinds of story once each ("times as many", "how many more", change from money, "how many groups of 8", 23 × 3, two kinds added together, and so on). `npm run check:math` makes sure no Level 2 question repeats the maths of any other question in the game, and flags stories that read too alike.
 
+## Level 3
+
+When every Level 2 question in a world is solved, **Level 3** opens there. It is not harder: it is new practice pitched between Levels 1 and 2 (friendly two-digit times like 11 × 4 and 2 × 17, Level 1 style two-step questions, and two gentle sharing questions per world: ÷2 to ÷5, never more than 30 to share). New places: rainy season, the Milele flower grove, the circus train, the Cave of Wonders, the locker room, Battle of the Bands, and a snow day. 6 new stickers and a new badge per world.
+
+**Hints:** pressing 💡 in the first 20 seconds of a question first asks her to read it once more (a second press opens it). Getting it right first time without a hint gets an "All by yourself!" cheer and counts towards the Brain Power, Wise Owl and All By Myself badges. Stars are the same either way.
+
+**Sharing hints** now show the things to share, then the empty groups, with "give one to each group, then another".
+
 ## The questions
 
-100 questions in [`src/questions.js`](src/questions.js), at Norwegian 3rd grade level (3. trinn):
+Level 1: 100 questions in [`src/questions.js`](src/questions.js) (Level 2 in `questions2.js`, Level 3 in `questions3.js`), at Norwegian 3rd grade level (3. trinn):
 
 | Type | Count | Example |
 |---|---|---|

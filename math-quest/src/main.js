@@ -2,9 +2,10 @@ import './style.css';
 import { CHARACTERS } from '../../src/config.js';
 import { QUESTIONS } from './questions.js';
 import { QUESTIONS_L2 } from './questions2.js';
+import { QUESTIONS_L3 } from './questions3.js';
 import { THEMES, themeById, sceneSVG, sceneId, placeFor, praiseFor } from './themes.js';
 import { solve, kindOf, levelOf, SYMBOL } from './mathsteps.js';
-import { ALL_STICKERS, STICKERS, STICKERS2, pickSticker, stickerById, BADGES, rankFor } from './rewards.js';
+import { ALL_STICKERS, STICKERS, STICKERS2, STICKERS3, pickSticker, stickerById, BADGES, rankFor } from './rewards.js';
 import { SFX, say, unlockAudio, stopTalking } from './audio.js';
 import { profile, persist, settings, setSetting, currentPlayerId, setPlayer, markToday, resetPlayer } from './save.js';
 import { avatarSVG, charById } from './avatar.js';
@@ -13,7 +14,7 @@ import { confetti } from './confetti.js';
 // ── the question bank, with answers and steps worked out ──────────
 // lv = which level of the world (1 or 2); diff = how hard the question is.
 const BANK = [];
-for (const [lv, set] of [[1, QUESTIONS], [2, QUESTIONS_L2]]) {
+for (const [lv, set] of [[1, QUESTIONS], [2, QUESTIONS_L2], [3, QUESTIONS_L3]]) {
   for (const [world, list] of Object.entries(set)) {
     for (const q of list) {
       const { answer, steps } = solve(q.x);
@@ -23,7 +24,9 @@ for (const [lv, set] of [[1, QUESTIONS], [2, QUESTIONS_L2]]) {
 }
 const byWorld = (w, lv = 1) => BANK.filter((q) => q.world === w && q.lv === lv);
 const ROUND = 5;
-const LEVELS = [1, 2];
+const LEVELS = [1, 2, 3];
+const STICKER_SETS = { 1: STICKERS, 2: STICKERS2, 3: STICKERS3 };
+const HINT_NUDGE_MS = 20000; // a hint pressed sooner than this gets a gentle "read it again" first
 
 // ── tiny DOM helpers ──────────────────────────────────────────────
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -107,8 +110,13 @@ function unlocked(p, world, lv) {
   return lv === 1 || p.unlockAll || worldDone(p, world, lv - 1);
 }
 function unlockedLevels(p, world) { return LEVELS.filter((lv) => unlocked(p, world, lv)); }
-/** Worlds whose Level 2 is open but the party has not been shown yet. */
-function freshUnlocks(p) { return THEMES.filter((t) => unlocked(p, t.id, 2) && !p.unlockSeen[t.id]); }
+/** Which saved flag says the party for this level was shown. Level 2 keeps its original key. */
+const seenKey = (world, lv) => (lv === 2 ? world : `${world}:${lv}`);
+/** Levels that are open but whose party has not been shown yet: [{ t, lv }]. */
+function freshUnlocks(p) {
+  return LEVELS.filter((lv) => lv > 1).flatMap((lv) =>
+    THEMES.filter((t) => unlocked(p, t.id, lv) && !p.unlockSeen[seenKey(t.id, lv)]).map((t) => ({ t, lv })));
+}
 const badgeCount = (p) => BADGES.filter((b) => p.badges[b.id]).length;
 function checkBadges() {
   const p = profile();
@@ -249,14 +257,15 @@ function worldsScreen() {
     const stars = qs.reduce((s, q) => s + (p.best[q.id] || 0), 0);
     if (!unlocked(p, t.id, lv)) {
       const need = byWorld(t.id, lv - 1).filter((q) => !(p.best[q.id] >= 1)).length;
-      return `<div class="lvl-btn locked"><span class="lvl-name">🔒 Level ${lv}</span><span class="lvl-meta">Solve ${need} more in Level ${lv - 1} to open</span></div>`;
+      const prevOpen = unlocked(p, t.id, lv - 1);
+      return `<div class="lvl-btn locked"><span class="lvl-name">🔒 Level ${lv}</span><span class="lvl-meta">${prevOpen ? `Solve ${need} more in Level ${lv - 1}` : `Finish Level ${lv - 1} first`}</span></div>`;
     }
     const done = solved === qs.length;
-    const isNew = lv === 2 && solved === 0;
+    const isNew = lv > 1 && solved === 0;
     return `<button class="lvl-btn lv${lv} ${done ? 'done' : ''}" data-world="${t.id}" data-lv="${lv}">
-      <span class="lvl-name">${lv === 1 ? '⭐' : '🚀'} Level ${lv}${isNew ? ' <span class="new-pill">NEW</span>' : ''}</span>
+      <span class="lvl-name">${['', '⭐', '🚀', '🛸'][lv]} Level ${lv}</span>
       <span class="bar small"><span class="bar-fill" style="width:${Math.round((solved / qs.length) * 100)}%"></span></span>
-      <span class="lvl-meta"><span>${done ? '✅ All solved!' : `${solved}/${qs.length} solved`}</span><span>⭐ ${stars}/${qs.length * 3}</span></span>
+      <span class="lvl-meta"><span>${isNew ? '<span class="new-pill">NEW</span>' : done ? '✅ Done!' : `${solved}/${qs.length} done`}</span><span>⭐ ${stars}/${qs.length * 3}</span></span>
     </button>`;
   };
   const card = (t) => {
@@ -286,24 +295,27 @@ function worldsScreen() {
   `, { scene: 'friends', cls: 'worlds' });
   bindTopbar(titleScreen);
   on('.lvl-btn[data-world]', 'click', (e) => startRound(e.currentTarget.dataset.world, Number(e.currentTarget.dataset.lv)));
+
   const news = freshUnlocks(p);
   if (news.length) setTimeout(() => unlockParty(news), 350);
 }
 
-/** "New levels unlocked!" with confetti, shown once per world. */
-function unlockParty(worlds) {
+/** "New levels unlocked!" with confetti, shown once per world and level. */
+function unlockParty(items) {
   const p = profile();
-  worlds.forEach((t) => { p.unlockSeen[t.id] = true; });
+  items.forEach(({ t, lv }) => { p.unlockSeen[seenKey(t.id, lv)] = true; });
   persist();
   SFX.fanfare();
   confetti(220);
   const name = charById(currentPlayerId()).name;
-  say(worlds.length > 1 ? `Wow ${name}! ${worlds.length} new levels are open! Let's go!` : `Level 2 is open in ${worlds[0].name}! Let's go!`);
+  const lvs = [...new Set(items.map((x) => x.lv))];
+  const label = lvs.length === 1 ? `Level ${lvs[0]}` : 'New levels';
+  say(items.length > 1 ? `Wow ${name}! ${items.length} new levels are open! Let's go!` : `Level ${items[0].lv} is open in ${items[0].t.name}! Let's go!`);
   openModal(`
     <div class="cheer-emoji">🔓</div>
-    <h2 class="cheer">New level${worlds.length > 1 ? 's' : ''} unlocked!</h2>
-    <p>You finished Level 1, so <b>Level 2</b> is open in:</p>
-    <div class="unlock-list">${worlds.map((t) => `<div class="unlock-item"><div class="unlock-scene">${sceneSVG(sceneId(t.id, 2))}</div><span>${t.icon} ${esc(t.name)}</span></div>`).join('')}</div>
+    <h2 class="cheer">New level${items.length > 1 ? 's' : ''} unlocked!</h2>
+    <p>You finished Level ${Math.min(...lvs) - 1}${lvs.length > 1 ? ' and more' : ''}, so <b>${label}</b> is open in:</p>
+    <div class="unlock-list">${items.map(({ t, lv }) => `<div class="unlock-item"><div class="unlock-scene">${sceneSVG(sceneId(t.id, lv))}</div><span>${t.icon} ${esc(t.name)}${lvs.length > 1 ? ` · L${lv}` : ''}</span></div>`).join('')}</div>
     <p class="unlock-note">New places, new questions, new stickers and new badges!</p>
     <button class="big-btn" data-m-ok>Let's go! 🚀</button>
   `, { cls: 'cheer-card unlock-card' });
@@ -351,6 +363,9 @@ function showQuestion() {
   round.tries = 0;
   round.entry = '';
   round.locked = false;
+  round.hintUsed = false;
+  round.nudged = false;
+  round.shownAt = performance.now();
   const mascot = q.who
     ? `<div class="mascot avatar-mascot">${avatarSVG(q.who)}<span>${esc(charById(q.who).name)}</span></div>`
     : `<div class="mascot emoji-mascot">${q.m || q.e}</div>`;
@@ -368,7 +383,7 @@ function showQuestion() {
     </header>
     <div class="play-main">
       <section class="qcard">
-        <div class="qhead" style="background:${t.color}"><span>${t.icon} ${esc(t.name)}${q.lv === 2 ? ' <span class="lv-tag">Level 2</span>' : ''}</span><span class="qplace">${esc(placeFor(q.world, q.lv))}</span></div>
+        <div class="qhead" style="background:${t.color}"><span>${t.icon} ${esc(t.name)}${q.lv > 1 ? ` <span class="lv-tag">Level ${q.lv}</span>` : ''}</span><span class="qplace">${esc(placeFor(q.world, q.lv))}</span></div>
         <div class="qbody">
           ${mascot}
           <p class="qtext">${esc(q.t)}</p>
@@ -402,7 +417,22 @@ function showQuestion() {
     on('[data-m-quit]', 'click', () => { closeModal(true); worldsScreen(); }, $('#modal'));
   });
   on('[data-read]', 'click', () => say(q.t, { force: true, rate: 0.92, pitch: 1.05 }));
-  on('[data-hint]', 'click', () => { tapSound(); profile().stats.hints++; showHint(q); });
+  on('[data-hint]', 'click', () => {
+    tapSound();
+    // Pressed straight away? Encourage one more careful read first. A second press always opens it.
+    if (round.tries === 0 && !round.nudged && performance.now() - round.shownAt < HINT_NUDGE_MS) {
+      round.nudged = true;
+      $('#feedback').innerHTML = '👀 Read it one more time. I think you can do it! 💪';
+      $('#feedback').classList.add('nudge-msg');
+      const qt = $('.qtext'); qt.classList.remove('glow'); void qt.offsetWidth; qt.classList.add('glow');
+      $('[data-read]').classList.add('pulse-once');
+      $('[data-hint]').innerHTML = '💡 Still stuck? Tap again';
+      say('Read it one more time. I think you can do it!');
+      return;
+    }
+    profile().stats.hints++;
+    showHint(q);
+  });
   on('[data-key]', 'click', (e) => typeDigit(e.currentTarget.dataset.key));
   on('[data-erase]', 'click', erase);
   on('[data-go]', 'click', checkAnswer);
@@ -437,6 +467,7 @@ function erase() {
 }
 
 const GENERIC_PRAISE = ['Great job!', 'Awesome!', 'Fantastic!', 'You did it!', 'Brilliant!', 'Super smart!', 'Wow, well done!', 'Amazing!'];
+const SOLO_PRAISE = ['You did it all by yourself!', 'No hint needed! Brilliant!', 'Big brain power!', 'You read it and solved it!'];
 const COMEBACK_PRAISE = ['You figured it out! Great job!', 'Never give up! You did it!', 'Yes! You worked it out!', 'Brilliant thinking!'];
 const OOPS = ['Ooh, so close! Let\'s look at a hint.', 'Hmm, not quite. A hint will help!', 'Good try! Here\'s a little hint.'];
 
@@ -460,6 +491,9 @@ function checkAnswer() {
     p.stats.correct++;
     p.stats.kinds[q.kind]++;
     if (round.tries === 0) p.stats.firstTry++; else p.stats.comebacks++;
+    round.solo = round.tries === 0 && !round.hintUsed;
+    if (round.solo) p.stats.solo++;
+    if (round.hintUsed || round.tries > 0) round.anyHelp = true;
     p.stats.streak++;
     p.stats.bestStreak = Math.max(p.stats.bestStreak, p.stats.streak);
     const prev = p.best[q.id] || 0;
@@ -498,7 +532,9 @@ function checkAnswer() {
 function celebrate(q, stars, prevBest) {
   const p = profile();
   const name = charById(currentPlayerId()).name;
-  const praise = round.tries > 0 ? pick(COMEBACK_PRAISE) : Math.random() < 0.5 ? pick(praiseFor(q.world, q.lv)) : pick(GENERIC_PRAISE);
+  const praise = round.tries > 0 ? pick(COMEBACK_PRAISE)
+    : round.solo && Math.random() < 0.35 ? pick(SOLO_PRAISE)
+      : Math.random() < 0.5 ? pick(praiseFor(q.world, q.lv)) : pick(GENERIC_PRAISE);
   const spoken = Math.random() < 0.3 && round.tries === 0 ? `${praise.replace(/!$/, '')}, ${name}!` : praise;
   SFX.correct();
   setTimeout(() => say(spoken), 250);
@@ -517,6 +553,7 @@ function celebrate(q, stars, prevBest) {
     <h2 class="cheer">${esc(praise)}</h2>
     <div class="cheer-answer">${q.answer} ${esc(q.u)}</div>
     <div class="cheer-stars">${[0, 1, 2].map((k) => `<span class="cstar ${k < stars ? 'on' : ''}" style="animation-delay:${0.15 + k * 0.2}s">⭐</span>`).join('')}</div>
+    ${round.solo ? '<div class="cheer-solo">🧠 All by yourself!</div>' : ''}
     ${streak >= 3 ? `<div class="cheer-streak">🔥 ${streak} in a row!</div>` : ''}
     <button class="big-btn" data-m-next>${last ? 'Finish round 🎁' : 'Next ▶'}</button>
   `, { cls: 'cheer-card', onClose: nextQuestion });
@@ -590,9 +627,12 @@ function visualFor(q, reveal) {
       <div class="vis-tip">${reveal ? `${div.r} groups of ${div.b} make ${div.a}` : `Count by ${div.b}s until you get to ${div.a}. How many jumps?`}</div>`;
   } else if (div) {
     const after = mult && div.aStep >= 0;
+    const pile = !after && div.a <= 30 && !reveal
+      ? `<div class="share-pile">${Array.from({ length: div.a }, () => `<span>${q.e}</span>`).join('')}</div><div class="vis-arrow">⬇️ share them out ⬇️</div>` : '';
     html += `<div class="vis-cap">${after ? 'Then share' : 'Share'} ${div.a} into ${div.b} equal groups</div>
+      ${pile}
       ${groupsVisual(div.b, div.r, q.e, { fill: reveal })}
-      ${reveal ? '' : `<div class="vis-tip">Think: ${div.b} × <b>?</b> = ${div.a}</div>`}`;
+      <div class="vis-tip">${reveal ? `Each group gets ${div.r}. Check: ${div.b} × ${div.r} = ${div.a}` : `Give one to each group, then another, until they are all gone. Or think: ${div.b} × <b>?</b> = ${div.a}`}</div>`;
   }
   if (html) return html;
   const s = q.steps[0];
@@ -604,6 +644,7 @@ function visualFor(q, reveal) {
 }
 
 function showHint(q) {
+  if (round && round.qs[round.i] === q) round.hintUsed = true;
   const steps = q.steps.length > 1
     ? q.steps.map((s, k) => stepLine(q, s, k, false)).join('')
     : stepLine(q, q.steps[0], 0, false).replace('Step 1', 'Try');
@@ -622,6 +663,7 @@ function skipCount(s) {
 }
 
 function showSolution(q) {
+  if (round && round.qs[round.i] === q) round.hintUsed = true;
   const steps = q.steps.map((s, k) => stepLine(q, s, k, true) + skipCount(s)).join('');
   openModal(`
     <h2>🤝 Let's solve it together!</h2>
@@ -643,13 +685,17 @@ function roundEnd() {
   if (perfect) p.stats.perfectRounds++;
   if (round.world !== 'mix') p.worldsPlayed[round.world] = 1;
   if (round.lv === 2) p.stats.l2rounds++;
+  if (round.lv === 3) p.stats.l3rounds++;
+  const noHelp = !round.anyHelp;
+  if (noHelp) p.stats.soloRounds++;
   const pool = round.world === 'mix'
     ? ALL_STICKERS.filter((st) => unlocked(p, st.world, st.lv))
     : ALL_STICKERS.filter((st) => st.world === round.world && st.lv === round.lv);
   const sticker = pickSticker(pool, p.stickers, perfect);
   // Did this round just finish Level 1 of the world?
-  const opened = round.world !== 'mix' && round.lv === 1 && unlocked(p, round.world, 2) && !p.unlockSeen[round.world];
-  if (opened) p.unlockSeen[round.world] = true;
+  const next = round.lv + 1;
+  const opened = round.world !== 'mix' && LEVELS.includes(next) && unlocked(p, round.world, next) && !p.unlockSeen[seenKey(round.world, next)];
+  if (opened) p.unlockSeen[seenKey(round.world, next)] = true;
   const isNew = !p.stickers[sticker.id];
   p.stickers[sticker.id] = (p.stickers[sticker.id] || 0) + 1;
   persist();
@@ -664,7 +710,8 @@ function roundEnd() {
         <h1 class="end-title">${title}</h1>
         <div class="end-stars"><span id="countUp">0</span> ⭐ stars this round</div>
         <div class="end-dots">${round.results.map((s) => `<span>${'⭐'.repeat(s)}${'<i>☆</i>'.repeat(3 - s)}</span>`).join('')}</div>
-        ${opened ? `<div class="unlock-banner">🔓 You finished Level 1! <b>Level 2</b> is now open in ${esc(themeById(round.world).name)}!</div>` : ''}
+        ${noHelp ? '<div class="solo-banner">🧠 No hints this round! All by yourself!</div>' : ''}
+        ${opened ? `<div class="unlock-banner">🔓 You finished Level ${round.lv}! <b>Level ${next}</b> is now open in ${esc(themeById(round.world).name)}!</div>` : ''}
         <div class="chest-zone" id="chestZone">
           <button class="chest" id="chest" aria-label="Open the treasure chest">
             ${chestSVG()}
@@ -672,7 +719,7 @@ function roundEnd() {
           <div class="chest-tip">Tap the treasure chest! 👆</div>
         </div>
         <div class="end-actions hidden" id="endActions">
-          ${opened ? '<button class="big-btn" data-level2>🚀 Try Level 2</button>' : ''}
+          ${opened ? `<button class="big-btn" data-nextlevel>🚀 Try Level ${next}</button>` : ''}
           <button class="big-btn ${opened ? 'alt' : ''}" data-again>▶ Play again</button>
           <button class="big-btn alt" data-worlds>🗺️ Worlds</button>
           <button class="big-btn alt" data-book>📒 Stickers</button>
@@ -682,7 +729,7 @@ function roundEnd() {
   `, { scene: t ? sceneId(t.id, round.lv) : 'friends', theme: t ? t.id : null, cls: 'end' });
   bindTopbar();
   SFX.fanfare();
-  say(opened ? 'You finished Level 1! Level 2 is open!' : perfect ? 'Perfect round! Amazing!' : `Round complete! You got ${round.starsWon} stars!`);
+  say(opened ? `You finished Level ${round.lv}! Level ${next} is open!` : perfect ? 'Perfect round! Amazing!' : `Round complete! You got ${round.starsWon} stars!`);
   confetti(perfect ? 260 : 150);
   // count the stars up
   let n = 0;
@@ -720,10 +767,10 @@ function roundEnd() {
   };
   on('#chest', 'click', open);
   on('[data-again]', 'click', () => startRound(world, lv));
-  on('[data-level2]', 'click', () => startRound(world, 2));
+  on('[data-nextlevel]', 'click', () => startRound(world, next));
   on('[data-worlds]', 'click', () => { tapSound(); worldsScreen(); });
   on('[data-book]', 'click', () => { tapSound(); stickersScreen(); });
-  keyHandler = (e) => { if (e.key === 'Enter') { if (!chestOpen) open(); else startRound(world, opened ? 2 : lv); } };
+  keyHandler = (e) => { if (e.key === 'Enter') { if (!chestOpen) open(); else startRound(world, opened ? next : lv); } };
 }
 
 function chestSVG() {
@@ -756,8 +803,8 @@ function stickersScreen() {
     <div class="scroll">
       ${THEMES.map((t) => `
         <h2 class="group-h">${t.icon} ${esc(t.name)}</h2>
-        ${[[1, STICKERS], [2, STICKERS2]].map(([lv, set]) => `
-          <div class="book-level">Level ${lv}${lv === 2 && !unlocked(p, t.id, 2) ? ' 🔒' : ''}</div>
+        ${LEVELS.map((lv) => [lv, STICKER_SETS[lv]]).map(([lv, set]) => `
+          <div class="book-level">Level ${lv}${!unlocked(p, t.id, lv) ? ' 🔒' : ''}</div>
           <div class="sticker-grid">
             ${set[t.id].map(([id]) => {
               const s = stickerById(id);
@@ -813,7 +860,7 @@ function grownupsScreen() {
     const solved = qs.filter((q) => p.best[q.id] >= 1).length;
     return `<td>${unlocked(p, t.id, lv) ? `${solved}/${qs.length}` : '🔒'}</td>`;
   }).join('')}</tr>`).join('');
-  const anyLocked = THEMES.some((t) => !unlocked(p, t.id, 2));
+  const anyLocked = THEMES.some((t) => LEVELS.some((lv) => !unlocked(p, t.id, lv)));
   const tricky = BANK.filter((q) => p.history[q.id]?.wrong > 0)
     .sort((a, b) => p.history[b.id].wrong - p.history[a.id].wrong).slice(0, 8);
   const s = p.stats;
@@ -828,20 +875,23 @@ function grownupsScreen() {
           <div><b>${s.rounds}</b><span>rounds</span></div>
           <div><b>${s.bestStreak}</b><span>best streak</span></div>
           <div><b>${(p.days || []).length}</b><span>days played</span></div>
+          <div><b>${s.solo || 0}</b><span>right first time with no hint</span></div>
         </div>
-        <table class="kinds"><thead><tr><th>World</th><th>Level 1</th><th>Level 2</th></tr></thead><tbody>${worldRows}</tbody></table>
+        <table class="kinds"><thead><tr><th>World</th>${LEVELS.map((lv) => `<th>L${lv}</th>`).join('')}</tr></thead><tbody>${worldRows}</tbody></table>
         <table class="kinds"><thead><tr><th>Type of question</th><th>Tried</th><th>3 stars</th></tr></thead><tbody>${rows}</tbody></table>
         ${tricky.length ? `<h3>Tricky ones to practise together</h3><ul class="tricky">${tricky.map((q) => `<li><span>${esc(q.t)}</span><b>${q.answer} ${esc(q.u)}</b><i>${p.history[q.id].wrong} wrong ${p.history[q.id].wrong === 1 ? 'try' : 'tries'}</i></li>`).join('')}</ul>` : ''}
       </div>
       <div class="panel">
         <h2>About the questions</h2>
-        <p>${BANK.length} story problems at Norwegian 3rd grade level (3. trinn). <b>Level 1</b> (100): times tables up to 10, small two-digit × one-digit (like 12 × 2), sharing equally, and two-step problems (multiply, then add or take away a little). <b>Level 2</b> (105, opens when Level 1 of a world is all solved): a small step up, with 15 different kinds of story in every world, such as "times as many", "how many more", change from money, "how many groups of 8", and 23 × 3. No Level 2 question repeats the maths of another question.</p>
+        <p>${BANK.length} story problems at Norwegian 3rd grade level (3. trinn), in 3 levels per world. <b>Level 1</b> (100): times tables up to 10, small two-digit × one-digit (like 12 × 2), sharing equally, and two-step problems (multiply, then add or take away a little). <b>Level 2</b> (105, opens when Level 1 of a world is all solved): a small step up, with 15 different kinds of story in every world, such as "times as many", "how many more", change from money, "how many groups of 8", and 23 × 3. No Level 2 question repeats the maths of another question.</p>
+        <p><b>Level 3</b> (105, opens when Level 2 of a world is all solved) is not harder: it is new practice pitched between Levels 1 and 2, with friendly two-digit times (11 × 4, 2 × 17), Level 1 style two-step questions and a little gentle sharing (÷2 to ÷5, never more than 30 to share).</p>
+        <p>Hints: pressing 💡 in the first few seconds of a question first asks her to read it once more; a second press opens the hint. Getting it right first time without a hint earns an "All by yourself!" cheer and the Brain Power badges. Stars are the same either way.</p>
         <p>Every round starts easy and climbs. Questions she has not solved yet, or solved with help, come back first.</p>
         <p>Stars: ⭐⭐⭐ right first time, ⭐⭐ after a hint, ⭐ after solving it together. A wrong answer opens a picture hint, a second one walks through the steps. Nothing is ever lost.</p>
-        <p>To add questions, edit <code>math-quest/src/questions.js</code> (Level 1) or <code>questions2.js</code> (Level 2) and run <code>npm run check:math</code>.</p>
+        <p>To add questions, edit <code>math-quest/src/questions.js</code>, <code>questions2.js</code> or <code>questions3.js</code> and run <code>npm run check:math</code>.</p>
       </div>
       <div class="panel">
-        ${anyLocked ? `<p>Played Level 1 on another device? You can open every Level 2 here straight away.</p><button class="big-btn alt" data-unlock>🔓 Open all Level 2 worlds</button><br><br>` : ''}
+        ${anyLocked ? `<p>Played on another device? You can open every level here straight away.</p><button class="big-btn alt" data-unlock>🔓 Open all levels</button><br><br>` : ''}
         <button class="big-btn alt danger" data-reset>Reset ${esc(name)}'s progress</button>
       </div>
     </div>

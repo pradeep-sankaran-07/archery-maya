@@ -546,3 +546,45 @@ code { background: #f3ecfb; padding: 1px 6px; border-radius: 6px; font-size: 14p
 /* Phones in portrait: Level 2 stories are a little longer */
 @media (max-width: 420px) and (max-aspect-ratio: 1/1) { .qtext { font-size: 18px; line-height: 1.3; } .qbody { padding: 8px 12px; } }
 @media (max-width: 380px) and (max-aspect-ratio: 1/1) { .qtext { font-size: 17px; } .emoji-mascot { font-size: 44px; } }
+
+/* ── Level 3 ─────────────────────────────────────────── */
+.rain { animation: rain 1.2s linear infinite; transform-box: fill-box; }
+@keyframes rain { from { transform: translate(0, -60px); } to { transform: translate(-30px, 120px); } }
+.chug { animation: chug .6s ease-in-out infinite; }
+@keyframes chug { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .rain, .chug { animation: none; } }
+.lvl-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lvl-btn { padding: 7px 8px; min-height: 60px; }
+.lvl-name { font-size: 16px; }
+.lvl-meta { font-size: 12px; }
+.lvl-btn .lvl-meta span:last-child { white-space: nowrap; }
+.lvl-btn.lv3 { background: linear-gradient(160deg, #e6f6ff, #efe6ff); }
+@media (max-width: 420px) {
+  .lvl-row { grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .lvl-name { font-size: 14px; }
+  .lvl-meta { font-size: 11px; }
+  .lvl-btn { padding: 6px 6px; }
+}
+/* hints: a gentle "read it again" first */
+.feedback.nudge-msg { color: #6a3a9a; }
+.qtext.glow { animation: readGlow 1.6s ease 2; border-radius: 10px; }
+@keyframes readGlow { 50% { background: #fff3c4; box-shadow: 0 0 0 6px #fff3c4; } }
+.tool-btn.pulse-once { animation: bump .6s ease 3; background: #dff3ff; box-shadow: 0 3px 0 #9ccbe8; }
+.cheer-solo { font-weight: 700; font-size: 20px; color: #6a3a9a; margin-bottom: 6px; animation: bump .6s ease .6s 2; }
+.solo-banner { margin: 8px 0 2px; padding: 8px 12px; border-radius: 14px; font-size: 18px; font-weight: 700; color: #4a2a7a; background: #efe6ff; border: 3px solid #b89ae8; }
+/* sharing pictures */
+.share-pile { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; font-size: 22px; margin: 4px auto; max-width: 420px; }
+.vis-arrow { text-align: center; font-weight: 700; color: #8a5ac8; font-size: 15px; margin: 4px 0; }
+@media (max-height: 500px) { .share-pile { font-size: 17px; } }
+/* three level buttons must always fit inside the card */
+.lvl-btn { min-width: 0; position: relative; overflow: hidden; }
+.lvl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 2px; }
+.lvl-btn .new-pill { position: absolute; top: 3px; right: 3px; font-size: 10px; padding: 1px 5px; }
+.lvl-btn:has(.new-pill) .lvl-name { padding-right: 30px; }
+.lvl-meta { flex-direction: column; align-items: flex-start; gap: 0; }
+.lvl-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lvl-btn .new-pill { position: static; font-size: 11px; padding: 1px 8px; }
+.lvl-btn:has(.new-pill) .lvl-name { padding-right: 2px; }
+.lvl-name { font-size: 15px; }
+@media (max-width: 420px) { .lvl-name { font-size: 13px; } }
+.world-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }

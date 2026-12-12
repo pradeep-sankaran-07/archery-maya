@@ -8,6 +8,7 @@
 //   npm run check:math
 import { QUESTIONS } from '../src/questions.js';
 import { QUESTIONS_L2 } from '../src/questions2.js';
+import { QUESTIONS_L3 } from '../src/questions3.js';
 import { solve, kindOf, levelOf } from '../src/mathsteps.js';
 import { CHARACTERS } from '../../src/config.js';
 import { ALL_STICKERS, BADGES } from '../src/rewards.js';
@@ -43,7 +44,7 @@ function similarity(a, b) {
   return n / Math.max(1, Math.min(a.size, b.size));
 }
 
-for (const [lv, bank] of [[1, QUESTIONS], [2, QUESTIONS_L2]]) {
+for (const [lv, bank] of [[1, QUESTIONS], [2, QUESTIONS_L2], [3, QUESTIONS_L3]]) {
   for (const [world, list] of Object.entries(bank)) {
     for (const q of list) {
       const where = `${q.id} (${world} L${lv})`;
@@ -69,20 +70,20 @@ for (const [lv, bank] of [[1, QUESTIONS], [2, QUESTIONS_L2]]) {
   }
 }
 
-// Level 2 must not repeat any maths.
-const L2 = all.filter((x) => x.lv === 2);
+// Level 2 and later must not repeat any maths.
+const L2 = all.filter((x) => x.lv >= 2);
 for (const x of L2) {
   for (const y of all) {
-    if (y === x || (y.lv === 2 && y.q.id < x.q.id)) continue;
+    if (y === x || (y.lv === x.lv && y.q.id < x.q.id) || y.lv > x.lv) continue;
     if (y.key === x.key) problems.push(`${x.where}: same maths as ${y.where} (${x.q.x} / ${y.q.x})`);
   }
 }
 
-// Level 2 stories must not read like another story.
+// Level 2+ stories must not read like another story.
 const similar = [];
 for (const x of L2) {
   for (const y of all) {
-    if (y === x || (y.lv === 2 && y.q.id < x.q.id)) continue;
+    if (y === x || (y.lv === x.lv && y.q.id < x.q.id) || y.lv > x.lv) continue;
     const s = similarity(x.grams, y.grams);
     if (s >= 0.34) similar.push(`${x.q.id} ~ ${y.q.id} (${Math.round(s * 100)}%)`);
   }
@@ -90,15 +91,17 @@ for (const x of L2) {
 if (similar.length) problems.push(`stories too alike: ${similar.join(', ')}`);
 
 // No times-table fact should be leaned on too often inside Level 2.
+for (const lvl of [2, 3]) {
 const facts = {};
-for (const x of L2) {
+for (const x of all.filter((y) => y.lv === lvl)) {
   for (const s of x.steps) {
     if (s.op !== '*' || s.aStep >= 0 || s.bStep >= 0) continue;
     const k = [s.a, s.b].sort((m, n) => m - n).join('×');
     (facts[k] = facts[k] || []).push(x.q.id);
   }
 }
-for (const [k, list] of Object.entries(facts)) if (list.length > 3) problems.push(`${k} is used ${list.length} times in Level 2: ${list.join(', ')}`);
+for (const [k, list] of Object.entries(facts)) if (list.length > 3) problems.push(`${k} is used ${list.length} times in Level ${lvl}: ${list.join(', ')}`);
+}
 
 // Progress is saved against these ids: a shipped id must never disappear.
 const shipped = JSON.parse(readFileSync(new URL('./shipped-ids.json', import.meta.url)));
@@ -108,13 +111,13 @@ for (const k of ['questions', 'stickers', 'badges']) {
   if (gone.length) problems.push(`shipped ${k} removed or renamed (saved progress would be lost): ${gone.join(', ')}`);
 }
 
-for (const lv of [1, 2]) {
+for (const lv of [1, 2, 3]) {
   const qs = all.filter((x) => x.lv === lv);
   const count = (f) => qs.reduce((m, x) => ((m[f(x)] = (m[f(x)] || 0) + 1), m), {});
   console.log(`Level ${lv}: ${qs.length} questions`, 'types:', count((x) => x.kind), 'difficulty:', count((x) => x.diff));
   for (const w of Object.keys(QUESTIONS)) {
     const n = qs.filter((x) => x.world === w).length;
-    if (lv === 2 && n < 10) problems.push(`Level 2 ${w} has only ${n} questions`);
+    if (lv >= 2 && n < 10) problems.push(`Level ${lv} ${w} has only ${n} questions`);
   }
 }
 if (problems.length) {
