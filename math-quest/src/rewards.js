@@ -63,7 +63,39 @@ export const STICKERS2 = {
   ],
 };
 
-export const ALL_STICKERS = [[1, STICKERS], [2, STICKERS2]].flatMap(([lv, set]) =>
+// Level 3: one more set of 6 per world.
+export const STICKERS3 = {
+  lionking: [
+    ['lk3-rain', 'Rainy Day', '🌧️'], ['lk3-frog', 'Puddle Frog', '🐸'], ['lk3-giraffe', 'Tall Giraffe', '🦒'],
+    ['lk3-rhino', 'Rhino Ride', '🦏'], ['lk3-mushroom', 'Rainy Mushroom', '🍄'], ['lk3-sun', 'Sun After Rain', '🌞', true],
+  ],
+  mufasa: [
+    ['mu3-blossom', 'Milele Blossom', '🌸'], ['mu3-bee', 'Busy Bee', '🐝'], ['mu3-sunflower', 'Sunflower', '🌻'],
+    ['mu3-peacock', 'Peacock', '🦚'], ['mu3-honey', 'Honey Pot', '🍯'], ['mu3-hibiscus', 'Golden Hibiscus', '🌺', true],
+  ],
+  showman: [
+    ['gs3-train', 'Circus Train', '🚂'], ['gs3-wheel', 'Ferris Wheel', '🎡'], ['gs3-seal', 'Seal Show', '🦭'],
+    ['gs3-popcorn', 'Popcorn', '🍿'], ['gs3-poodle', 'Dancing Poodle', '🐩'], ['gs3-sparkler', 'Sparkler Night', '🎇', true],
+  ],
+  aladdin: [
+    ['al3-key', 'Golden Key', '🗝️'], ['al3-bag', 'Treasure Bag', '💰'], ['al3-bat', 'Cave Bat', '🦇'],
+    ['al3-palm', 'Desert Palm', '🌴'], ['al3-snake', 'Snake Charm', '🐍'], ['al3-ring', 'Magic Ring', '💍', true],
+  ],
+  ducks: [
+    ['md3-ice', 'Ice Cube', '🧊'], ['md3-bag', 'Kit Bag', '🎒'], ['md3-socks', 'Lucky Socks', '🧦'],
+    ['md3-drink', 'Team Drink', '🥤'], ['md3-horn', 'Cheer Horn', '📯'], ['md3-medal', 'Captain Medal', '🎖️', true],
+  ],
+  rock: [
+    ['sr3-banjo', 'Banjo', '🪕'], ['sr3-mic', 'Studio Mic', '🎙️'], ['sr3-sheet', 'Sheet Music', '🎼'],
+    ['sr3-dance', 'Dance Move', '🕺'], ['sr3-light', 'Stage Light', '💡'], ['sr3-star', 'Encore Star', '💫', true],
+  ],
+  friends: [
+    ['fr3-snowman', 'Snowman', '⛄'], ['fr3-sled', 'Sled Ride', '🛷'], ['fr3-skis', 'Ski Star', '🎿'],
+    ['fr3-reindeer', 'Reindeer', '🦌'], ['fr3-flake', 'Snowflake', '❄️'], ['fr3-aurora', 'Northern Lights', '🌌', true],
+  ],
+};
+
+export const ALL_STICKERS = [[1, STICKERS], [2, STICKERS2], [3, STICKERS3]].flatMap(([lv, set]) =>
   Object.entries(set).flatMap(([world, list]) =>
     list.map(([id, name, emoji, legendary]) => ({ id, name, emoji, world, lv, legendary: !!legendary }))));
 
@@ -89,7 +121,7 @@ export function pickSticker(pool, owned, perfect) {
 // `test(p)` gets the player's saved progress (see save.js).
 
 const worldBadge = (world, id, emoji, name, lv = 1) => ({
-  id, emoji, name, desc: `Solve every ${lv === 2 ? 'Level 2 ' : ''}question in ${worldName(world)}`,
+  id, emoji, name, desc: `Solve every ${lv > 1 ? `Level ${lv} ` : ''}question in ${worldName(world)}`,
   test: (p, ctx) => ctx.worldDone(world, lv),
 });
 const worldName = (w) => ({
@@ -121,6 +153,14 @@ export const BADGES = [
   { id: 'stars450', emoji: '🌌', name: 'Star Galaxy', desc: 'Collect 450 stars', test: (p) => p.stars >= 450 },
   { id: 'lvl2', emoji: '🚀', name: 'Level Up!', desc: 'Play your first Level 2 round', test: (p) => p.stats.l2rounds >= 1 },
   { id: 'lvl2all', emoji: '🦄', name: 'Level 2 Legend', desc: 'Solve every Level 2 question in all 7 worlds', test: (p, ctx) => ctx.allDone(2) },
+  { id: 'lvl3', emoji: '🛸', name: 'Level 3 Explorer', desc: 'Play your first Level 3 round', test: (p) => p.stats.l3rounds >= 1 },
+  { id: 'lvl3all', emoji: '🐉', name: 'Level 3 Champion', desc: 'Solve every Level 3 question in all 7 worlds', test: (p, ctx) => ctx.allDone(3) },
+  { id: 'solo10', emoji: '🧠', name: 'Brain Power', desc: 'Get 10 right first time without a hint', test: (p) => p.stats.solo >= 10 },
+  { id: 'solo50', emoji: '🦉', name: 'Wise Owl', desc: 'Get 50 right first time without a hint', test: (p) => p.stats.solo >= 50 },
+  { id: 'soloround', emoji: '🌟', name: 'All By Myself', desc: 'Finish a round with no hints at all', test: (p) => p.stats.soloRounds >= 1 },
+  { id: 'share25', emoji: '🍕', name: 'Sharing Star', desc: 'Solve 25 sharing questions', test: (p) => p.stats.kinds.share >= 25 },
+  { id: 'c300', emoji: '💎', name: '300 Right', desc: '300 right answers', test: (p) => p.stats.correct >= 300 },
+  { id: 'stars700', emoji: '🪐', name: 'Star Planet', desc: 'Collect 700 stars', test: (p) => p.stars >= 700 },
   { id: 'stick10', emoji: '📒', name: 'Sticker Fan', desc: 'Collect 10 different stickers', test: (p) => Object.keys(p.stickers).length >= 10 },
   { id: 'stick50', emoji: '🗂️', name: 'Sticker Superfan', desc: 'Collect 50 different stickers', test: (p) => Object.keys(p.stickers).length >= 50 },
   { id: 'stickall', emoji: '📚', name: 'Sticker Master', desc: 'Collect every sticker', test: (p, ctx) => Object.keys(p.stickers).length >= ctx.stickerCount },
@@ -141,9 +181,16 @@ export const BADGES = [
   worldBadge('ducks', 'w2-ducks', '❄️', 'Pond Hockey Pro', 2),
   worldBadge('rock', 'w2-rock', '🎷', 'Rock Class Hero', 2),
   worldBadge('friends', 'w2-friends', '🏖️', 'Beach Day Boss', 2),
+  worldBadge('lionking', 'w3-lionking', '🌧️', 'Rainy Season Ranger', 3),
+  worldBadge('mufasa', 'w3-mufasa', '🌻', 'Flower Grove Friend', 3),
+  worldBadge('showman', 'w3-showman', '🚂', 'Circus Train Conductor', 3),
+  worldBadge('aladdin', 'w3-aladdin', '🗝️', 'Cave of Wonders Hero', 3),
+  worldBadge('ducks', 'w3-ducks', '🧦', 'Locker Room Leader', 3),
+  worldBadge('rock', 'w3-rock', '🎤', 'Battle of the Bands Winner', 3),
+  worldBadge('friends', 'w3-friends', '⛄', 'Snow Day Superstar', 3),
 ];
 
-/** Rank shown on the title screen, from total stars (max 615). */
+/** Rank shown on the title screen, from total stars (max 930). */
 export const RANKS = [
   [0, 'Math Cub', '🐣'],
   [20, 'Number Explorer', '🧭'],
@@ -154,6 +201,9 @@ export const RANKS = [
   [380, 'Math Wizard', '🧙'],
   [480, 'Math Galaxy Hero', '🌌'],
   [580, 'Math Grand Master', '🦄'],
+  [680, 'Math Rocket Star', '🚀'],
+  [800, 'Math Universe Champion', '🪐'],
+  [900, 'Math Infinity Hero', '♾️'],
 ];
 export function rankFor(stars) {
   let r = RANKS[0];

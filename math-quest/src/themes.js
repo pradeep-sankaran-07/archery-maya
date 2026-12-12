@@ -455,13 +455,170 @@ function friends2() {
   `, defs);
 }
 
-const SCENES = { lionking, mufasa, showman, aladdin, ducks, rock, friends, lionking2, mufasa2, showman2, aladdin2, ducks2, rock2, friends2 };
+// ── Level 3 scenes ─────────────────────────────────────────────
+
+function lionking3() {
+  const defs = sky('lk3Sky', [[0, '#5a6a8a'], [0.6, '#9ab0c0'], [1, '#c8d8c0']]);
+  const r = rng(41);
+  const rain = Array.from({ length: 90 }, () => { const x = (r() * 1700).toFixed(0), y = (r() * 900).toFixed(0); return `<line class="rain" style="animation-delay:-${(r() * 1.2).toFixed(2)}s" x1="${x}" y1="${y}" x2="${x - 14}" y2="${+y + 40}" stroke="#e8f4ff" stroke-width="3" opacity=".6"/>`; }).join('');
+  const cloud = (x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})" fill="#6a7a94"><ellipse cx="0" cy="0" rx="120" ry="60"/><ellipse cx="100" cy="-30" rx="110" ry="70"/><ellipse cx="210" cy="0" rx="120" ry="58"/></g>`;
+  const rainbow = ['#ff5a5f', '#ffa94a', '#ffd94a', '#4caf50', '#4a90e2', '#8b5fbf']
+    .map((c, i) => `<path d="M${980 + i * 16} 640 A ${300 - i * 16} ${300 - i * 16} 0 0 1 ${1580 - i * 16} 640" stroke="${c}" stroke-width="16" fill="none" opacity=".45"/>`).join('');
+  return svg(`
+    <rect width="1600" height="900" fill="url(#lk3Sky)"/>
+    ${rainbow}
+    ${cloud(80, 140, 1.1)} ${cloud(620, 90, 1.3)} ${cloud(1180, 150, 1)}
+    <path d="M0 330 L120 300 L300 330 L520 380 L640 400 L660 430 L520 440 L470 470 L520 560 L560 700 L0 720 Z" fill="#5a4a3a"/>
+    <path d="M0 640 Q300 600 640 640 T1300 630 T1600 640 V900 H0 Z" fill="#5cae4a"/>
+    ${acacia(1100, 660, .9, '#3a5a2a')}
+    <path d="M0 760 Q400 720 800 770 T1600 750 V900 H0 Z" fill="#4a9a3a"/>
+    <g fill="#7ab8e0" opacity=".85"><ellipse cx="380" cy="820" rx="150" ry="26"/><ellipse cx="1040" cy="800" rx="190" ry="30"/><ellipse cx="760" cy="870" rx="110" ry="18"/></g>
+    <g fill="none" stroke="#e8f4ff" stroke-width="3" opacity=".7"><ellipse class="tw" cx="380" cy="820" rx="40" ry="8"/><ellipse class="tw" style="animation-delay:-1s" cx="1040" cy="800" rx="60" ry="10"/></g>
+    ${rain}
+  `, defs);
+}
+
+function mufasa3() {
+  const defs = sky('mu3Sky', [[0, '#ffd8a8'], [0.5, '#fff0c8'], [1, '#e8f8d0']]);
+  const r = rng(52);
+  const flowers = Array.from({ length: 70 }, () => {
+    const x = (r() * 1600).toFixed(0), y = (640 + r() * 250).toFixed(0), c = ['#ff7eb3', '#ffd94a', '#ffffff', '#c38cff', '#ff9a3c'][Math.floor(r() * 5)];
+    return `<g transform="translate(${x} ${y})"><circle r="9" cx="-8" fill="${c}"/><circle r="9" cx="8" fill="${c}"/><circle r="9" cy="-8" fill="${c}"/><circle r="9" cy="8" fill="${c}"/><circle r="6" fill="#ffb02e"/></g>`;
+  }).join('');
+  const bfly = (x, y, c, d) => `<g class="fly" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})"><ellipse cx="-12" cy="-6" rx="14" ry="10" fill="${c}"/><ellipse cx="12" cy="-6" rx="14" ry="10" fill="${c}"/><ellipse cx="-9" cy="8" rx="9" ry="7" fill="${c}"/><ellipse cx="9" cy="8" rx="9" ry="7" fill="${c}"/><rect x="-2" y="-12" width="4" height="26" rx="2" fill="#3a2a1a"/></g></g>`;
+  return svg(`
+    <rect width="1600" height="900" fill="url(#mu3Sky)"/>
+    <circle cx="1300" cy="200" r="110" fill="#fff4b0"/>
+    <path d="M0 520 Q400 440 800 500 T1600 480 V900 H0Z" fill="#a8d878"/>
+    <path d="M0 620 Q500 560 1000 610 T1600 600 V900 H0Z" fill="#7ac85a"/>
+    <g transform="translate(360 640)"><path d="M-50 0 Q-40 -200 -20 -260 L20 -260 Q40 -200 50 0 Z" fill="#8a6a4a"/>
+      <g stroke="#8a6a4a" stroke-width="16" stroke-linecap="round"><line x1="-10" y1="-250" x2="-120" y2="-330"/><line x1="10" y1="-250" x2="130" y2="-320"/><line x1="0" y1="-255" x2="0" y2="-350"/></g>
+      <g fill="#5aa84a"><ellipse cx="-130" cy="-345" rx="90" ry="40"/><ellipse cx="140" cy="-335" rx="90" ry="40"/><ellipse cx="0" cy="-370" rx="100" ry="45"/></g></g>
+    ${flowers}
+    ${bfly(700, 380, '#ff7eb3', 0)} ${bfly(1000, 300, '#40d8ff', 1)} ${bfly(1180, 460, '#ffd94a', 2)} ${bfly(560, 260, '#c38cff', 1.5)}
+  `, defs);
+}
+
+function showman3() {
+  const defs = sky('gs3Sky', [[0, '#0e0a30'], [0.7, '#3a1a5a'], [1, '#6a2a5a']]);
+  const car = (x, c, roof, cargo) => `<g transform="translate(${x} 560)"><rect x="0" y="0" width="230" height="140" rx="12" fill="${c}"/>
+    <rect x="-6" y="-16" width="242" height="22" rx="8" fill="${roof}"/>
+    ${cargo}
+    <rect x="0" y="120" width="230" height="20" fill="#2a1030"/>
+    <circle cx="50" cy="150" r="26" fill="#222" stroke="#ffd94a" stroke-width="6"/><circle cx="180" cy="150" r="26" fill="#222" stroke="#ffd94a" stroke-width="6"/></g>`;
+  const bars = (x) => `<g stroke="#ffd94a" stroke-width="6">${[30, 70, 110, 150, 190].map((d) => `<line x1="${d}" y1="20" x2="${d}" y2="110"/>`).join('')}</g>`;
+  return svg(`
+    <rect width="1600" height="900" fill="url(#gs3Sky)"/>
+    ${stars(110, 61, { maxY: 480 })}
+    <circle cx="260" cy="160" r="70" fill="#fff4c0"/>
+    <path d="M0 600 Q400 520 800 580 T1600 560 V900 H0Z" fill="#1a1238"/>
+    <rect y="720" width="1600" height="20" fill="#5a4a3a"/>
+    <g fill="#3a2a1a">${Array.from({ length: 33 }, (_, i) => `<rect x="${i * 50}" y="740" width="30" height="12"/>`).join('')}</g>
+    <g class="chug">
+      <g transform="translate(1180 520)"><rect x="0" y="40" width="260" height="160" rx="16" fill="#c81f36"/><rect x="150" y="-10" width="100" height="110" rx="10" fill="#ffd94a"/>
+        <rect x="30" y="-40" width="44" height="90" fill="#2a1030"/><circle cx="60" cy="230" r="34" fill="#222" stroke="#ffd94a" stroke-width="6"/><circle cx="200" cy="230" r="34" fill="#222" stroke="#ffd94a" stroke-width="6"/>
+        <rect x="170" y="10" width="60" height="44" rx="6" fill="#9fd8ff"/><path d="M260 200 L320 230 L260 230 Z" fill="#888"/></g>
+      <g fill="#fff" opacity=".7"><circle class="float" cx="1230" cy="440" r="26"/><circle class="float" style="animation-delay:-1.5s" cx="1250" cy="400" r="34"/><circle class="float" style="animation-delay:-3s" cx="1210" cy="380" r="22"/></g>
+      ${car(920, '#4a90e2', '#ffd94a', bars())}
+      ${car(660, '#8b5fbf', '#ff7eb3', '<text x="115" y="88" text-anchor="middle" font-size="44" font-family="Fredoka, sans-serif" font-weight="700" fill="#ffd94a">CIRCUS</text>')}
+      ${car(400, '#2b9a5c', '#ffd94a', bars())}
+      ${car(140, '#e8453c', '#fff', '<circle cx="115" cy="62" r="40" fill="#ffd94a"/><path d="M115 30 l9 22 h24 l-19 14 l7 23 l-21 -14 l-21 14 l7 -23 l-19 -14 h24z" fill="#e8453c"/>')}
+    </g>
+  `, defs);
+}
+
+function aladdin3() {
+  const defs = `<radialGradient id="al3Bg" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#5a3a1a"/><stop offset=".6" stop-color="#2a1a10"/><stop offset="1" stop-color="#0e0806"/></radialGradient>
+    <radialGradient id="al3Glow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".8"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>`;
+  const r = rng(73);
+  const coins = Array.from({ length: 140 }, () => { const x = 200 + r() * 1200, y = 700 + r() * 200 - Math.max(0, 140 - Math.abs(x - 800) / 3); return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="16" ry="7" fill="${r() < .5 ? '#ffd94a' : '#e8b030'}" stroke="#a87a10" stroke-width="2"/>`; }).join('');
+  const gem = (x, y, c, d) => `<g class="tw" style="animation-delay:-${d}s"><path d="M${x} ${y - 22} L${x + 18} ${y} L${x} ${y + 22} L${x - 18} ${y} Z" fill="${c}"/><path d="M${x} ${y - 22} L${x + 6} ${y} L${x} ${y + 22}" fill="#fff" opacity=".35"/></g>`;
+  return svg(`
+    <rect width="1600" height="900" fill="url(#al3Bg)"/>
+    <path d="M0 0 H1600 V160 Q1400 260 1200 180 Q1000 280 800 190 Q600 280 400 180 Q200 260 0 170 Z" fill="#1a0e08"/>
+    <path d="M0 900 V500 Q120 420 200 520 L200 900 Z M1600 900 V480 Q1480 400 1400 520 L1400 900 Z" fill="#1a0e08"/>
+    <circle cx="800" cy="560" r="300" fill="url(#al3Glow)"/>
+    ${gem(260, 380, '#e8453c', 0)} ${gem(1330, 340, '#40d8ff', 1)} ${gem(420, 260, '#4caf50', 2)} ${gem(1180, 250, '#c38cff', .5)} ${gem(120, 640, '#ffd94a', 1.5)} ${gem(1480, 620, '#e8453c', 2.2)}
+    ${coins}
+    <g transform="translate(800 520)"><rect x="-60" y="0" width="120" height="70" rx="8" fill="#8a6a4a"/><rect x="-80" y="-14" width="160" height="20" rx="6" fill="#a8845a"/>
+      <g class="bob"><path d="M-50 -40 Q0 -70 40 -40 L70 -60 Q80 -50 60 -36 Q50 -20 20 -18 L-40 -18 Q-60 -24 -50 -40 Z" fill="#ffd94a" stroke="#a87a10" stroke-width="3"/><circle cx="-8" cy="-52" r="6" fill="#ffd94a"/></g></g>
+  `, defs);
+}
+
+function ducks3() {
+  const defs = sky('md3Wall', [[0, '#e8eef4'], [1, '#c8d4e0']]);
+  const locker = (x, c) => `<g transform="translate(${x} 160)"><rect width="150" height="460" rx="6" fill="${c}"/><rect x="8" y="8" width="134" height="444" rx="4" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>
+    <g fill="#fff" opacity=".6">${[0, 1, 2, 3].map((i) => `<rect x="35" y="${30 + i * 16}" width="80" height="6" rx="3"/>`).join('')}</g><rect x="120" y="220" width="10" height="40" rx="4" fill="#ddd"/></g>`;
+  const jersey = (x, n) => `<g transform="translate(${x} 250)"><path d="M0 0 L30 -14 Q55 6 80 -14 L110 0 L130 40 L105 52 L100 30 L100 150 L10 150 L10 30 L5 52 L-20 40 Z" fill="#2b9a5c"/><text x="55" y="105" text-anchor="middle" font-size="48" font-family="Fredoka, sans-serif" font-weight="700" fill="#f4c542">${n}</text></g>`;
+  return svg(`
+    <rect width="1600" height="900" fill="url(#md3Wall)"/>
+    <rect width="1600" height="60" fill="#123f3a"/><text x="800" y="44" text-anchor="middle" font-size="34" font-family="Fredoka, sans-serif" font-weight="700" fill="#f4c542">DUCKS LOCKER ROOM</text>
+    ${[60, 230, 400, 1050, 1220, 1390].map((x, i) => locker(x, i % 2 ? '#2b9a5c' : '#1f7a48')).join('')}
+    ${jersey(610, 96)} ${jersey(860, 33)}
+    <rect y="640" width="1600" height="260" fill="#8a9aaa"/>
+    <g stroke="#7a8a9a" stroke-width="3">${Array.from({ length: 16 }, (_, i) => `<line x1="${i * 100}" y1="640" x2="${i * 100}" y2="900"/>`).join('')}</g>
+    <rect x="120" y="680" width="1360" height="34" rx="8" fill="#a8743a"/><rect x="160" y="714" width="20" height="70" fill="#6a4a2a"/><rect x="1420" y="714" width="20" height="70" fill="#6a4a2a"/>
+    <g transform="translate(560 640) rotate(-20)"><rect width="14" height="200" fill="#c89a5a"/><path d="M0 200 L60 210 L60 226 L0 222 Z" fill="#222"/></g>
+    <g transform="translate(1000 600) rotate(15)"><rect width="14" height="200" fill="#c89a5a"/><path d="M14 200 L-46 210 L-46 226 L14 222 Z" fill="#222"/></g>
+    <g transform="translate(760 640)"><ellipse cx="0" cy="40" rx="70" ry="34" fill="#f4c542"/><path d="M-70 40 Q-70 -20 0 -24 Q70 -20 70 40 Z" fill="#2b9a5c"/></g>
+  `, defs);
+}
+
+function rock3() {
+  const defs = sky('sr3Sky', [[0, '#2a1458'], [0.5, '#c8407a'], [0.8, '#ff9a5a'], [1, '#ffd08a']]);
+  const r = rng(88);
+  const crowd = Array.from({ length: 60 }, (_, i) => { const x = i * 28 - 10, h = 40 + r() * 30; const up = r() < .4;
+    return `<g fill="#1a0a20"><circle cx="${x}" cy="${820 - h}" r="18"/><rect x="${x - 16}" y="${820 - h + 14}" width="32" height="${h + 80}" rx="12"/>${up ? `<rect class="fly" style="animation-delay:-${(r() * 3).toFixed(2)}s" x="${x + 10}" y="${760 - h}" width="9" height="56" rx="4"/>` : ''}</g>`; }).join('');
+  return svg(`
+    <rect width="1600" height="900" fill="url(#sr3Sky)"/>
+    <circle cx="800" cy="560" r="160" fill="#ffd08a" opacity=".7"/>
+    <path d="M200 620 L200 220 L1400 220 L1400 620 Z" fill="#1a0e28"/>
+    <path d="M160 230 L800 120 L1440 230 Z" fill="#2a1840"/>
+    <rect x="420" y="240" width="760" height="90" rx="12" fill="#e0459b"/>
+    <text x="800" y="302" text-anchor="middle" font-size="50" font-family="Fredoka, sans-serif" font-weight="700" fill="#fff">BATTLE OF THE BANDS</text>
+    <g class="sway" style="transform-origin:420px 340px"><polygon points="420,340 380,340 260,640 560,640" fill="#40d8ff" opacity=".35"/></g>
+    <g class="sway2" style="transform-origin:1180px 340px"><polygon points="1180,340 1140,340 1040,640 1340,640" fill="#ffe04a" opacity=".35"/></g>
+    <rect x="200" y="600" width="1200" height="30" fill="#3a2a4a"/>
+    <g transform="translate(330 470)"><rect width="140" height="130" rx="8" fill="#111"/><circle cx="70" cy="65" r="40" fill="#333" stroke="#555" stroke-width="5"/></g>
+    <g transform="translate(1130 470)"><rect width="140" height="130" rx="8" fill="#111"/><circle cx="70" cy="65" r="40" fill="#333" stroke="#555" stroke-width="5"/></g>
+    <g fill="#ffe04a">${[260, 520, 1080, 1340].map((x, i) => `<circle class="tw" style="animation-delay:-${i * .4}s" cx="${x}" cy="200" r="16"/>`).join('')}</g>
+    ${crowd}
+    <rect y="820" width="1600" height="80" fill="#1a0a20"/>
+  `, defs);
+}
+
+function friends3() {
+  const defs = sky('fr3Sky', [[0, '#1a2a5a'], [0.6, '#4a6aa0'], [1, '#a8c8e8']])
+    + `<linearGradient id="fr3Aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#40ffb0" stop-opacity="0"/><stop offset=".5" stop-color="#40ffb0" stop-opacity=".55"/><stop offset="1" stop-color="#8a5aff" stop-opacity="0"/></linearGradient>`;
+  const r = rng(95);
+  const snow = Array.from({ length: 80 }, () => `<circle class="float" style="animation-delay:-${(r() * 4.5).toFixed(2)}s" cx="${(r() * 1600).toFixed(0)}" cy="${(150 + r() * 700).toFixed(0)}" r="${(2 + r() * 4).toFixed(1)}" fill="#fff"/>`).join('');
+  return svg(`
+    <rect width="1600" height="900" fill="url(#fr3Sky)"/>
+    ${stars(60, 13, { maxY: 300 })}
+    <path class="sway" style="transform-origin:800px 0px" d="M0 160 Q400 60 800 170 T1600 140 L1600 260 Q1200 200 800 280 T0 260 Z" fill="url(#fr3Aur)"/>
+    <path d="M0 560 Q400 480 800 540 T1600 520 V900 H0Z" fill="#eef6ff"/>
+    ${pine(120, 600, 1.1)} ${pine(1450, 590, 1.2)} ${pine(1320, 620, .8)}
+    <g transform="translate(240 470)">
+      <rect x="0" y="60" width="240" height="160" fill="#c8402a"/><path d="M-20 70 L120 -20 L260 70 Z" fill="#fff"/><path d="M-20 70 L120 -20 L260 70" stroke="#ddd" stroke-width="4" fill="none"/>
+      <rect x="100" y="140" width="50" height="80" fill="#6a3a1a"/><rect x="25" y="100" width="50" height="40" fill="#ffe08a"/><rect x="170" y="100" width="50" height="40" fill="#ffe08a"/>
+    </g>
+    <g transform="translate(1000 650)"><circle cy="80" r="70" fill="#fff"/><circle cy="-10" r="52" fill="#fff"/><circle cy="-80" r="38" fill="#fff"/>
+      <circle cx="-12" cy="-88" r="5" fill="#222"/><circle cx="12" cy="-88" r="5" fill="#222"/><path d="M0 -78 L28 -72 L0 -68 Z" fill="#ff8a2a"/>
+      <rect x="-40" y="-130" width="80" height="12" fill="#222"/><rect x="-26" y="-170" width="52" height="44" fill="#222"/>
+      <path d="M-50 -46 Q0 -30 50 -46 L46 -34 Q0 -18 -46 -34 Z" fill="#e8453c"/>
+      <line x1="-50" y1="-10" x2="-110" y2="-50" stroke="#6a3a1a" stroke-width="6"/><line x1="50" y1="-10" x2="110" y2="-50" stroke="#6a3a1a" stroke-width="6"/></g>
+    <g transform="translate(640 760) rotate(-6)"><rect width="180" height="30" rx="8" fill="#e8453c"/><path d="M0 40 Q-30 40 -20 20 M180 40 Q210 40 200 20" stroke="#888" stroke-width="6" fill="none"/><line x1="10" y1="40" x2="190" y2="40" stroke="#888" stroke-width="6"/></g>
+    ${snow}
+  `, defs);
+}
+
+const SCENES = { lionking, mufasa, showman, aladdin, ducks, rock, friends, lionking2, mufasa2, showman2, aladdin2, ducks2, rock2, friends2, lionking3, mufasa3, showman3, aladdin3, ducks3, rock3, friends3 };
 const cache = {};
 export function sceneSVG(id) {
   if (!cache[id]) cache[id] = (SCENES[id] || friends)();
   return cache[id];
 }
-export const sceneId = (world, lv = 1) => (lv === 2 ? `${world}2` : world);
+export const sceneId = (world, lv = 1) => (lv > 1 ? `${world}${lv}` : world);
 
 /** Level 2 of each world: a new place and new cheers. */
 export const LEVEL2 = {
@@ -473,5 +630,16 @@ export const LEVEL2 = {
   rock: { place: 'Rock class', praise: ['A plus, rock star!', 'Class rocks!', 'Turn it up! Correct!'] },
   friends: { place: 'Beach day', praise: ['Making waves! Correct!', 'Sunny and super smart!', 'Beach day hero!'] },
 };
-export function placeFor(world, lv) { return lv === 2 ? LEVEL2[world].place : themeById(world).place; }
-export function praiseFor(world, lv) { return lv === 2 ? LEVEL2[world].praise : themeById(world).praise; }
+/** Level 3: one more place in each world. */
+export const LEVEL3 = {
+  lionking: { place: 'Rainy season', praise: ['Splish splash, that\'s right!', 'Rain or shine, you shine!', 'Hakuna Matata, well done!'] },
+  mufasa: { place: 'The Milele flower grove', praise: ['Blooming brilliant!', 'Sweet as honey!', 'Milele cheers for you!'] },
+  showman: { place: 'The circus train', praise: ['Choo choo, correct!', 'All aboard the right answer!', 'Ladies and gentlemen, a superstar!'] },
+  aladdin: { place: 'The Cave of Wonders', praise: ['Treasure found!', 'Shiny and right!', 'The cave sparkles for you!'] },
+  ducks: { place: 'The locker room', praise: ['Team player! Correct!', 'Suit up, superstar!', 'Ducks fly together!'] },
+  rock: { place: 'Battle of the Bands', praise: ['The crowd goes wild!', 'Rock and roll, correct!', 'You win the battle!'] },
+  friends: { place: 'Snow day', praise: ['Snow much fun! Correct!', 'Cool as a snowman!', 'Super snowy star!'] },
+};
+const LEVEL_META = { 2: LEVEL2, 3: LEVEL3 };
+export function placeFor(world, lv) { return lv > 1 ? LEVEL_META[lv][world].place : themeById(world).place; }
+export function praiseFor(world, lv) { return lv > 1 ? LEVEL_META[lv][world].praise : themeById(world).praise; }
