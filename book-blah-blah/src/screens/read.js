@@ -6,8 +6,9 @@ import { el, esc, IC, say, modal, toast, showTop, setHelp, confetti } from '../u
 import { sfx, speak, hush, playBlob } from '../audio.js';
 import { pageImage, PW, PH, mouthOf } from '../editor/page.js';
 import { personById } from '../art/people.js';
-import { award, takeNew, checkTrophies } from '../data/rewards.js';
+import { award, grant, checkTrophies } from '../data/rewards.js';
 import { showStickers } from './common.js';
+import { exportPDF } from './bookpdf.js';
 
 app.register('read', (params) => {
   const S = state(); const book = bookById(params.bookId); if (!book) { app.go('desk'); return {}; }
@@ -20,6 +21,7 @@ app.register('read', (params) => {
       <button class="btn primary" id="r-read">${IC.read}<span>Read to me</span></button>
       <button class="btn" id="r-edit">${IC.pencil}<span>Change</span></button>
       <button class="btn" id="r-share">${IC.share}<span>Send</span></button>
+      <button class="btn" id="r-pdf">${IC.book}<span>PDF</span></button>
       <button class="btn hide-phone" id="r-print">${IC.print}<span>Print</span></button>
       ${book.kind === 'comic' ? `<button class="btn" id="r-seq">${IC.plus}<span>Part 2</span></button>` : ''}
       </div></div>`);
@@ -52,6 +54,7 @@ app.register('read', (params) => {
   root.querySelector('#r-edit').onclick = () => { sfx('tap'); hush(); const pg = pages[at]; if (!pg || pg.layout === 'end') { app.go('page', { bookId: book.id, index: 0 }); return; } if (pg.layout === 'cover') app.go('page', { bookId: book.id, cover: true }); else app.go('page', { bookId: book.id, index: Math.max(0, book.pages.indexOf(pg.id)) }); };
   root.querySelector('#r-share').onclick = () => share();
   root.querySelector('#r-print').onclick = () => printBook();
+  root.querySelector('#r-pdf').onclick = () => { hush(); exportPDF(book); };
   const sq = root.querySelector('#r-seq'); if (sq) sq.onclick = () => { sfx('tap'); hush(); app.go('setup', { sequelOf: book.id }); };
   async function readAloud() {
     if (reading) { stop = true; hush(); return; }
@@ -74,18 +77,18 @@ app.register('read', (params) => {
       if (stop) break; await wait(700); at = i;
     }
     reading = false; root.classList.remove('reading'); root.querySelector('#r-read span').textContent = 'Read to me';
-    if (!stop) { S.stats.read++; saveState(); award('read'); confetti(50); await showStickers(takeNew()); checkTrophies(); }
+    if (!stop) { S.stats.read++; saveState(); award('read'); confetti(50); await showStickers(grant(1, ['read', 'shared'])); checkTrophies(); }
   }
   function glow(i, id) { const pg = pages[i]; const c = pageImage(pg, book, 900, { number: i, glowBubble: id }); const im = spread.querySelectorAll('img'); const two = spread.classList.contains('two'); const target = two ? im[(i % 2 === 1) ? 0 : 1] : im[0]; if (target) target.src = c.toDataURL('image/jpeg', 0.9); }
   async function share() {
     sfx('tap'); toast('Getting your book ready...');
     const files = []; for (let i = 0; i < pages.length; i++) { const c = pageImage(pages[i], book, 1200, { number: i }); const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92)); files.push(new File([blob], `${book.title.replace(/[^\w]+/g, '-')}-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); }
     try {
-      if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: book.title, text: `${book.title}, a book by ${book.authorName}` }); award('shared'); await showStickers(takeNew()); return; }
+      if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: book.title, text: `${book.title}, a book by ${book.authorName}` }); award('shared'); await showStickers(grant(1, ['read', 'shared'])); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     // no share sheet: offer the pictures to save, and printing as a PDF
     const m = modal(`<h2>Send your book</h2><p class="hint">Save the pages as pictures, or use Print and choose "Save as PDF".</p><div class="row gap wrap">${files.map((f, i) => `<a class="btn small" download="${esc(f.name)}" href="${URL.createObjectURL(f)}">Page ${i + 1}</a>`).join('')}</div><div class="row gap"><button class="btn" id="sh-print">${IC.print}<span>Print or PDF</span></button><button class="btn primary" id="sh-x">Done</button></div>`, { small: true });
-    award('shared'); m.$('#sh-print').onclick = () => { m.close(); printBook(); }; m.$('#sh-x').onclick = () => { m.close(); showStickers(takeNew()); };
+    award('shared'); m.$('#sh-print').onclick = () => { m.close(); printBook(); }; m.$('#sh-x').onclick = () => { m.close(); showStickers(grant(1, ['shared'])); };
   }
   function printBook() {
     sfx('tap'); const box = document.getElementById('print') || document.body.appendChild(el('<div id="print"></div>'));

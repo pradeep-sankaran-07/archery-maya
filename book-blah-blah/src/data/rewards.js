@@ -52,24 +52,37 @@ export const TROPHIES = [
 ];
 // what stickers unlock
 export const UNLOCKS = [
-  { at: 3, kind: 'crayon', id: 'glitter', name: 'Glitter crayons' },
-  { at: 6, kind: 'paper', id: 'squared', name: 'Squared paper' },
-  { at: 8, kind: 'crayon', id: 'neon', name: 'Neon crayons' },
-  { at: 10, kind: 'outfit', id: 'superhero', name: 'Superhero outfit' },
-  { at: 12, kind: 'crayon', id: 'gold', name: 'Gold and silver crayons' },
-  { at: 15, kind: 'paper', id: 'map', name: 'Old map paper' },
-  { at: 18, kind: 'outfit', id: 'pirate', name: 'Pirate outfit' },
-  { at: 20, kind: 'crayon', id: 'rainbow', name: 'Rainbow crayon' },
-  { at: 24, kind: 'foil', id: 'gold', name: 'Gold cover letters' },
+  { at: 2, kind: 'crayon', id: 'glitter', name: 'Glitter crayons' },
+  { at: 4, kind: 'paper', id: 'squared', name: 'Squared paper' },
+  { at: 6, kind: 'crayon', id: 'neon', name: 'Neon crayons' },
+  { at: 8, kind: 'outfit', id: 'superhero', name: 'Superhero outfit' },
+  { at: 10, kind: 'crayon', id: 'gold', name: 'Gold and silver crayons' },
+  { at: 12, kind: 'paper', id: 'map', name: 'Old map paper' },
+  { at: 15, kind: 'outfit', id: 'pirate', name: 'Pirate outfit' },
+  { at: 18, kind: 'crayon', id: 'rainbow', name: 'Rainbow crayon' },
+  { at: 22, kind: 'foil', id: 'gold', name: 'Gold cover letters' },
 ];
 export function unlocked(kind, id) { const n = Object.keys(state().stickers).length; const u = UNLOCKS.find((x) => x.kind === kind && x.id === id); return !u || n >= u.at; }
 export function nextUnlock() { const n = Object.keys(state().stickers).length; return UNLOCKS.find((u) => n < u.at) || null; }
-/** Give a sticker (once). Returns true if it is new. */
+/**
+ * Earning a sticker puts it in a queue; stickers are handed out a few at a
+ * time at good moments (one per finished page, more for a published book),
+ * so they stay special. Returns true if it was newly earned.
+ */
 export function award(id) {
-  const S = state(); if (S.stickers[id] || !STICKERS.find((s) => s.id === id)) return false;
-  S.stickers[id] = Date.now(); S.newStickers.push(id); saveState(); return true;
+  const S = state(); S.stickerQueue = S.stickerQueue || [];
+  if (S.stickers[id] || S.stickerQueue.includes(id) || !STICKERS.find((s) => s.id === id)) return false;
+  S.stickerQueue.push(id); saveState(); return true;
 }
-export function takeNew() { const S = state(); const n = S.newStickers.slice(); S.newStickers = []; saveState(); return n; }
+/** Hand out up to n stickers from the queue (ids in `first` go before the others). Returns their ids. */
+export function grant(n = 1, first = []) {
+  const S = state(); const q = S.stickerQueue || []; const out = [];
+  const order = [...first.filter((id) => q.includes(id)), ...q.filter((id) => !first.includes(id))];
+  for (const id of order) { if (out.length >= n) break; S.stickers[id] = Date.now(); out.push(id); }
+  S.stickerQueue = q.filter((id) => !out.includes(id)); S.newStickers = []; saveState(); return out;
+}
+/** Kept for older saves: stickers given out before the queue existed. */
+export function takeNew() { const S = state(); const n = (S.newStickers || []).slice(); S.newStickers = []; saveState(); return n; }
 /** Check trophies; returns the ones just won. */
 export function checkTrophies() {
   const S = state(); const won = [];

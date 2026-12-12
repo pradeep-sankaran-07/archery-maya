@@ -186,3 +186,33 @@ S('night', 'Night town', 'night town stars moon dark sleep', (a, w, h) => {
   while (x < w) { const bw = w * 0.16; const top = gy - h * (0.18 + (i % 3) * 0.06); a.piece('houses', poly([[x, gy], [x, top], [x + bw / 2, top - h * 0.08], [x + bw, top], [x + bw, gy]])); a.piece('lights', rect(x + bw * 0.35, top + 14, bw * 0.3, bw * 0.24)); x += bw; i++; }
   a.piece('ground', rect(0, gy, w, h - gy));
 });
+
+S('xmas-room', 'Christmas living room', 'christmas jul living room home fireplace window snow cosy', (a, w, h) => {
+  const fy = h * 0.72; a.piece('wall', rect(0, 0, w, fy));
+  a.piece('window', rect(w * 0.6, h * 0.1, w * 0.3, h * 0.3)); a.piece('snowsky', rect(w * 0.62, h * 0.115, w * 0.26, h * 0.27)).line(`M${w * 0.75} ${h * 0.115}v${h * 0.27}M${w * 0.62} ${h * 0.25}h${w * 0.26}`, 0.5).dot(ell(w * 0.66, h * 0.15, 4)).dot(ell(w * 0.72, h * 0.2, 3)).dot(ell(w * 0.83, h * 0.14, 4)).dot(ell(w * 0.86, h * 0.31, 3)).dot(ell(w * 0.69, h * 0.33, 3));
+  a.piece('garland', `M0 ${h * 0.06}Q${w * 0.15} ${h * 0.12} ${w * 0.3} ${h * 0.06}Q${w * 0.45} ${h * 0.12} ${w * 0.55} ${h * 0.06}L${w * 0.55} ${h * 0.08}Q${w * 0.45} ${h * 0.14} ${w * 0.3} ${h * 0.08}Q${w * 0.15} ${h * 0.14} 0 ${h * 0.08}Z`);
+  a.piece('skirting', rect(0, fy - 18, w, 18));
+  const fl = a.piece('floor', rect(0, fy, w, h - fy)); for (let y = fy + 30; y < h; y += 30) fl.line(`M0 ${y}H${w}`, 0.3);
+  a.piece('rug', ell(w * 0.45, fy + (h - fy) * 0.55, w * 0.3, (h - fy) * 0.3));
+});
+S('xmas-night', 'Christmas night', 'christmas jul night snow village stars santa sleigh', (a, w, h) => {
+  const sk = a.piece('sky', rect(0, 0, w, h), { weight: 0.01 }); const r = rng(7); for (let i = 0; i < 20; i++) sk.dot(ell(r() * w, r() * h * 0.45, 2 + r() * 1.5));
+  a.piece('moon', ell(w * 0.82, h * 0.14, Math.min(w, h) * 0.06));
+  const gy = h * 0.68; let x = 0; let i = 0;
+  while (x < w) { const bw = w * 0.17; const top = gy - h * (0.16 + (i % 3) * 0.05); a.piece('houses', poly([[x, gy], [x, top], [x + bw / 2, top - h * 0.08], [x + bw, top], [x + bw, gy]])); a.piece('roofsnow', poly([[x - 4, top + 2], [x + bw / 2, top - h * 0.08 - 4], [x + bw + 4, top + 2], [x + bw, top + 10], [x + bw / 2, top - h * 0.08 + 8], [x, top + 10]])); a.piece('lights', rect(x + bw * 0.35, top + 16, bw * 0.3, bw * 0.24)); x += bw; i++; }
+  a.piece('snow', `M0 ${gy}Q${w * 0.4} ${gy - h * 0.03} ${w} ${gy + h * 0.01}V${h}H0Z`);
+});
+S('library', 'Library', 'library books reading read shelves school quiet', (a, w, h) => {
+  const fy = h * 0.72; a.piece('wall', rect(0, 0, w, fy));
+  const r = rng(5);
+  for (const [x0, x1] of [[0.03, 0.47], [0.53, 0.97]]) {
+    a.piece('shelves', rect(w * x0, h * 0.06, w * (x1 - x0), fy - h * 0.06 - 4));
+    for (let s = 0; s < 4; s++) {
+      const y = h * 0.09 + s * ((fy - h * 0.12) / 4); const sh = (fy - h * 0.12) / 4 - 10; let x = w * x0 + 10;
+      while (x < w * x1 - 26) { const bw = 12 + Math.floor(r() * 12); const bh = sh * (0.65 + r() * 0.3); a.piece(`books${(s + Math.floor(x)) % 3 + 1}`, rect(x, y + sh - bh, bw, bh)); x += bw + 2; }
+      a.piece('shelves', rect(w * x0, y + sh, w * (x1 - x0), 8));
+    }
+  }
+  a.piece('floor', rect(0, fy, w, h - fy)).line(Array.from({ length: 8 }, (_, i) => `M${i * w / 8} ${fy}V${h}`).join(''), 0.3);
+  a.piece('rug', ell(w * 0.5, fy + (h - fy) * 0.55, w * 0.32, (h - fy) * 0.28));
+});

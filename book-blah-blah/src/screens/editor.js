@@ -4,7 +4,8 @@
 import { app } from '../app.js';
 import { state, saveState, saveBook, savePage, getPage, bookById, saveAudio, getAudio, uid } from '../db.js';
 import { el, esc, IC, say, modal, toast, sparkle, confetti, showTop, setHelp, bumpStars, floatText, wait } from '../ui.js';
-import { sfx, speak, hush, canRecord, startRecording, playBlob, canListen, listen } from '../audio.js';
+import { sfx, speak, hush, canRecord, startRecording, playBlob, canListen, listen, listenLive } from '../audio.js';
+import { sceneFromWords } from '../data/words.js';
 import { thumbURL, PAPER, INK, drawStroke } from '../art/lineart.js';
 import { thingArt, thingById } from '../art/things.js';
 import { sceneArt, sceneById } from '../art/scenes.js';
@@ -16,8 +17,9 @@ import { targetAt, paintMask, beginColour, tidy, measure, applyFill } from '../e
 import { layoutBubble, STYLES, SFX_WORDS, SFX_COLOURS, CAPTIONS } from '../editor/bubbles.js';
 import { CATS, entries, inCategory, worldBuckets, worldById, search, IDEAS as SEARCH_IDEAS } from '../data/library.js';
 import { storyById, GENERIC, TWISTS, REPLIES, MOOD_LINES, WORD_TILES, arc, STAGE_NAME, OWN_PROMPT, IDEAS, fill } from '../data/stories.js';
-import { STICKERS, award, takeNew, checkTrophies, unlocked, nextUnlock } from '../data/rewards.js';
+import { STICKERS, award, grant, checkTrophies, unlocked, nextUnlock } from '../data/rewards.js';
 import { showStickers, faceURL } from './common.js';
+import { exportPDF } from './bookpdf.js';
 
 export const CRAYONS = [
   '#e53935', '#f4511e', '#fb8c00', '#fdd835', '#c0ca33', '#43a047', '#00897b', '#00acc1', '#1e88e5', '#3949ab', '#8e24aa', '#d81b60',
@@ -36,14 +38,18 @@ app.register('page', (params) => {
   // ── layout ──
   const root = el(`<div class="ed ${comic ? 'comic' : 'drawing'}">
     <div class="ed-head">
+      <button class="tb h-home" id="h-home" aria-label="Bookshelf">${IC.home}</button>
+      <button class="pg-btn h-pages" id="h-pages">${IC.book}<span><small id="h-title"></small><b id="h-label"></b></span></button>
       <button class="plan" id="e-plan"></button>
       <div class="steps" id="e-steps"></div>
       <button class="btn primary donebtn" id="e-done">${IC.check}<span>${isCover ? 'Publish!' : 'Page done'}</span></button>
+      <div class="pill stars h-stars">${IC.star}<b>${S.stars}</b></div>
+      <button class="tb h-sound" id="h-sound" aria-label="Sound">${S.settings.voice ? IC.sound : IC.mute}</button>
     </div>
     <div class="ed-body">
       <div class="ed-tools" id="e-tools"></div>
       <div class="ed-page" id="e-pagebox"><canvas id="e-canvas"></canvas><div class="ed-over" id="e-over"></div>
-        <div class="zoomer"><button class="zb" id="z-in" aria-label="Zoom in">${IC.plus}</button><button class="zb" id="z-out" aria-label="Zoom out">${IC.minus}</button><button class="zb" id="z-fit" aria-label="Whole page">${IC.grid}</button></div></div>
+        <button class="btn wholepage hidden" id="z-whole">${IC.grid}<span>Whole page</span></button><button class="flip-pg prev hidden" id="f-prev"></button><button class="flip-pg next hidden" id="f-next"></button><div class="zoomer"><button class="zb" id="z-in" aria-label="Zoom in">${IC.plus}</button><button class="zb" id="z-out" aria-label="Zoom out">${IC.minus}</button></div></div>
       <div class="ed-side" id="e-side"></div>
     </div></div>`);
   app.stage.appendChild(root);
@@ -68,7 +74,7 @@ app.register('page', (params) => {
     }
     book.lastPage = isCover ? book.lastPage : idx; S.lastBook = book.id; saveState(); saveBook(book);
     rotateCard();
-    layout(); buildTop(); setMode(comic ? (page.plan || isCover ? 'scene' : 'scene') : 'scene'); refreshHead();
+    layout(); buildTop(); buildFlip(); setMode(comic ? (page.plan || isCover ? 'scene' : 'scene') : 'scene'); refreshHead();
     if (comic && !isCover && !page.plan && !page.done) setTimeout(() => cardPicker(), 300);
     else if (isCover) say('This is your cover! Move things, colour them, and press Publish when it looks great.');
     else if (!comic && !page.objects.length && !page.ink.length) say(S.heard.drawing ? 'A new page! Draw, or add things from the right.' : 'This is your drawing book. Pick things on the right, draw with the pencil, and colour everything in.');
@@ -87,16 +93,33 @@ app.register('page', (params) => {
     const label = isCover ? 'Cover' : comic ? `Page ${idx + 1} of ${book.length}` : `Page ${idx + 1}`;
     showTop({ title: `<span class="bk-title">${esc(book.title)}</span><button class="pg-btn" id="tb-pages">${IC.book}<b>${label}</b></button>` });
     document.getElementById('tb-pages').onclick = () => { sfx('tap'); pageGrid(); };
+    // the same buttons in the editor's own top row (tablets and laptops held sideways)
+    $('#h-title').textContent = book.title; $('#h-label').textContent = label;
+    const bt = document.querySelector('#top .bk-title'); if (bt) { bt.setAttribute('role', 'button'); bt.onclick = () => { sfx('tap'); renameBook(); }; }
+    $('#h-pages').onclick = () => { sfx('tap'); pageGrid(); };
+    $('#h-home').onclick = () => { sfx('tap'); if (app.onHome) app.onHome(); };
+    $('#h-sound').onclick = () => { document.getElementById('tb-sound').click(); $('#h-sound').innerHTML = S.settings.voice ? IC.sound : IC.mute; };
   }
 
   // ── view and drawing ──
   function layout() {
+    const wide = window.innerWidth >= 1000 && window.innerWidth > window.innerHeight && window.innerHeight >= 560;
+    if (document.body.classList.contains('ed-wide') !== wide) { document.body.classList.toggle('ed-wide', wide); }
     const r = box.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
     cw = r.width; ch = r.height; canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr); canvas.style.width = `${cw}px`; canvas.style.height = `${ch}px`;
     const pad = 10; const z = Math.min((cw - pad * 2) / PW, (ch - pad * 2) / PH);
     fit = { z, ox: (cw - PW * z) / 2, oy: (ch - PH * z) / 2 };
     view = { ...fit }; dirty = true; placeOver();
   }
+  function zoomBy(f) {
+    const z = Math.max(fit.z, Math.min(fit.z * 6, view.z * f)); const cx = cw / 2; const cy = ch / 2;
+    const px = (cx - view.ox) / view.z; const py = (cy - view.oy) / view.z;
+    view = { z, ox: cx - px * z, oy: cy - py * z }; if (z <= fit.z * 1.001) view = { ...fit }; else clampView(); redraw();
+  }
+  function wholePage() { view = { ...fit }; redraw(); }
+  $('#z-in').onclick = () => { sfx('tap'); zoomBy(1.4); };
+  $('#z-out').onclick = () => { sfx('tap'); zoomBy(1 / 1.4); };
+  $('#z-whole').onclick = () => { sfx('whoosh'); wholePage(); };
   const toPage = (sx, sy) => [(sx - view.ox) / view.z, (sy - view.oy) / view.z];
   const toScreen = (px, py) => [px * view.z + view.ox, py * view.z + view.oy];
   const vm = () => new DOMMatrix([dpr * view.z, 0, 0, dpr * view.z, dpr * view.ox, dpr * view.oy]);
@@ -107,6 +130,7 @@ app.register('page', (params) => {
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24 / view.z * 0.6; ctx.shadowOffsetY = 8; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, PW, PH); ctx.restore();
     drawPage(ctx, page, book, { edit: true, number: isCover ? 0 : idx + 1, glowBubble: sel && sel.t === 'bubble' ? sel.id : null });
     if (sel && mode !== 'colour') drawSelection();
+    const zoomed = view.z > fit.z * 1.03; const wb = $('#z-whole'); if (wb.classList.contains('hidden') === zoomed) wb.classList.toggle('hidden', !zoomed);
   }
   function drawSelection() {
     if (!page.objects.includes(sel)) { sel = null; return; }
@@ -136,7 +160,7 @@ app.register('page', (params) => {
     steps.innerHTML = STEPS.map(([id, n, name]) => `<button class="step ${mode === id ? 'on' : ''}" data-m="${id}"><i>${n}</i><span>${name}</span></button>`).join('');
     steps.querySelectorAll('[data-m]').forEach((b) => { b.onclick = () => { sfx('tap'); setMode(b.dataset.m); }; });
     const plan = $('#e-plan');
-    if (comic && !isCover) { plan.innerHTML = page && page.plan ? `${IC.again}<span><b>Page ${idx + 1}:</b> ${esc(page.plan.text)}</span>` : `${IC.idea}<span>What happens on this page?</span>`; plan.onclick = () => { sfx('tap'); if (page.plan) { if (page.plan.rec) getAudio(page.plan.rec).then(playBlob); else say(`Page ${idx + 1}: ${page.plan.text}`); } else cardPicker(); }; }
+    if (comic && !isCover) { plan.innerHTML = page && page.plan ? `${IC.again}<span><b>Page ${idx + 1}:</b> ${esc(page.plan.text)}</span>` : `${IC.idea}<span>What happens on this page?</span>`; plan.onclick = () => { sfx('tap'); if (page.plan) planSheet(); else cardPicker(); }; }
     else if (isCover) { plan.innerHTML = `${IC.book}<span><b>The cover</b></span>`; plan.onclick = () => say('Make the cover beautiful. Then press Publish!'); }
     else { plan.innerHTML = `${IC.idea}<span>${page && page.idea ? esc(page.idea) : 'Give me an idea'}</span>`; plan.onclick = () => { sfx('tap'); const ideas = IDEAS.filter((i) => i !== page.idea); page.idea = ideas[Math.floor(Math.random() * ideas.length)]; changed(); refreshHead(); say(`${page.idea}!`); }; }
     $('#e-done').onclick = () => { sfx('tap'); isCover ? publish() : pageDone(); };
@@ -157,6 +181,7 @@ app.register('page', (params) => {
     const t = $('#e-tools'); let h = '';
     if (mode === 'scene') {
       if (comic && !isCover) h += toolBtn('setscene', IC.wand, page && page.objects.length ? 'New picture' : 'Set the scene', false, page && !page.objects.length && page.plan ? 'hot' : '');
+      if (comic) h += toolBtn('talk', IC.bubble, 'Talk', false, page && page.objects.some((o) => o.t === 'person') && !page.objects.some((o) => o.t === 'bubble' && o.style !== 'caption' && o.style !== 'sfx') && page.objects.some((o) => o.t === 'scene') ? 'talkhint' : '');
       if (comic && !isCover && idx > 0) h += toolBtn('same', IC.same, 'Same place');
       if (comic && !isCover) h += toolBtn('panels', IC.panels, 'Boxes');
       h += toolBtn('add', IC.plus, 'Add things', false, 'phone-only');
@@ -185,7 +210,7 @@ app.register('page', (params) => {
     if (['pencil', 'ruler', 'erase-ink'].includes(id)) { drawTool = id; buildTools(); if (id === 'ruler') say('Drag to draw a straight line. It snaps straight across, up, or corner to corner.'); if (id === 'erase-ink') say('Rub over pencil lines to rub them out.'); return; }
     if (id === 'more') { setMode('draw'); return; }
     if (id === 'back-colour') { setMode('colour'); return; }
-    if (id === 'talk') { const ppl = page.objects.filter((o) => o.t === 'person'); if (!ppl.length) { say('There is nobody on this page yet. Go to Scene and add someone first!'); sfx('nope'); return; } if (ppl.length === 1) return talkSheet(ppl[0]); say('Who is talking? Tap them on the page.'); flashPeople(); return; }
+    if (id === 'talk') { const ppl = page.objects.filter((o) => o.t === 'person'); if (!ppl.length) { say('There is nobody on this page yet. Go to Scene and add someone first!'); sfx('nope'); return; } if (ppl.length === 1) return talkSheet(ppl[0]); return whoTalks(ppl); }
     if (id === 'narr') return narrationSheet();
     if (id === 'sfxw') return openDrawer();
   }
@@ -219,19 +244,24 @@ app.register('page', (params) => {
     const cats = side.querySelector('#l-cats');
     cats.innerHTML = `<button class="cat ${cat === 'suggest' ? 'on' : ''}" data-c="suggest"><i>⭐</i><span>For you</span></button>` + CATS.map((c) => `<button class="cat ${cat === c.id ? 'on' : ''}" data-c="${c.id}"><i>${c.emoji}</i><span>${c.name}</span></button>`).join('');
     cats.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { sfx('tap'); cat = b.dataset.c; cats.querySelectorAll('.cat').forEach((x) => x.classList.toggle('on', x === b)); side.querySelector('#l-q').value = ''; showCat(); }; });
-    const q = side.querySelector('#l-q'); let t = 0;
-    q.oninput = () => { clearTimeout(t); t = setTimeout(() => doSearch(q.value), 180); };
-    q.onkeydown = (e) => { if (e.key === 'Enter') { q.blur(); doSearch(q.value); } };
+    const q = side.querySelector('#l-q'); let t = 0; let tFinal = 0;
+    // results show as she types; "I don't have that" only once she has stopped typing
+    q.oninput = () => { clearTimeout(t); clearTimeout(tFinal); t = setTimeout(() => doSearch(q.value, false), 200); tFinal = setTimeout(() => doSearch(q.value, true), 1800); };
+    q.onkeydown = (e) => { if (e.key === 'Enter') { clearTimeout(t); clearTimeout(tFinal); q.blur(); doSearch(q.value, true); } };
+    q.onblur = () => { clearTimeout(t); clearTimeout(tFinal); if (q.value.trim()) doSearch(q.value, true); };
     const mic = side.querySelector('#l-mic'); if (mic) mic.onclick = async () => { sfx('rec'); mic.classList.add('rec'); say('Say what you want to find.', { quiet: true }); const w = await listen(); mic.classList.remove('rec'); if (w) { q.value = w; doSearch(w); } };
     showCat();
   }
-  function doSearch(v) {
-    const grid = side.querySelector('#l-grid'); if (!v.trim()) { showCat(); return; }
+  let lastNote = '';
+  function doSearch(v, final) {
+    const grid = side.querySelector('#l-grid'); if (!grid) return; if (!v.trim()) { showCat(); return; }
     const { results, note } = search(v);
-    grid.innerHTML = note ? `<div class="lib-note">${esc(note)}</div>` : '';
-    if (!results.length) { grid.innerHTML += `<div class="lib-sub">Try one of these:</div>`; tiles(grid, SEARCH_IDEAS.flatMap((w) => search(w).results.slice(0, 1))); }
-    else { tiles(grid, results); if (results.length) award('search'); }
-    if (note && !results.length) say(note);
+    if (!results.length && !final) { grid.innerHTML = '<div class="lib-sub searching">Looking...</div>'; return; }
+    const showNote = note && final;
+    grid.innerHTML = showNote ? `<div class="lib-note">${esc(note)}</div>` : '';
+    if (!results.length) { grid.innerHTML += '<div class="lib-sub">Try one of these:</div>'; tiles(grid, SEARCH_IDEAS.flatMap((w) => search(w).results.slice(0, 1))); }
+    else { tiles(grid, results); award('search'); }
+    if (final && showNote && note !== lastNote) { lastNote = note; say(note); }
   }
   function showCat() {
     const grid = side.querySelector('#l-grid'); if (!grid) return; grid.innerHTML = ''; grid.scrollTop = 0;
@@ -404,6 +434,14 @@ app.register('page', (params) => {
   let prevQCache = null;
   function prevQuestion() { return prevQCache; }
   (async () => { if (idx > 0 && comic && !isCover) { const pp = await getPage(book.pages[idx - 1]); if (pp) { const q = [...pp.objects].reverse().find((o) => o.t === 'bubble' && /\?\s*$/.test(o.text)); if (q) { const sp = pp.objects.find((o) => o.id === q.speaker); prevQCache = { text: q.text, who: sp ? sp.who : null }; } } } })();
+  /** Pick who is talking, with their faces, then write what they say. */
+  function whoTalks(ppl) {
+    const seen = new Set(); const list = ppl.filter((o) => (seen.has(o.who) && o.panel !== 0 ? false : (seen.add(o.who), true)));
+    say('Who is talking?'); flashPeople();
+    const m = modal(`<h2>Who is talking?</h2><div class="speakers big">${list.map((o) => `<button class="speaker" data-o="${o.id}"><img src="${faceURL(o.who, 96)}" alt=""><b>${esc(personById(o.who).name)}</b></button>`).join('')}</div><button class="btn" id="wt-x">Close</button>`, { small: true, dismiss: true });
+    m.root.querySelectorAll('[data-o]').forEach((b) => { b.onclick = () => { sfx('tap'); m.close(); talkSheet(page.objects.find((o) => o.id === b.dataset.o)); }; });
+    m.$('#wt-x').onclick = () => m.close();
+  }
   function talkSheet(o, bubble = null) {
     if (!o) return; const P = personById(o.who); const sug = suggestions(o); let style = bubble ? bubble.style : 'speech'; let rec = bubble ? bubble.rec : null;
     const prevQ = prevQuestion();
@@ -433,14 +471,14 @@ app.register('page', (params) => {
   function ownWords(title, start, done) {
     let text = start || '';
     const tiles = [...new Set([names.hero, names.friend, names.pet].filter(Boolean).concat(WORD_TILES))];
-    const m = modal(`<h2>${esc(title)}</h2><div class="own"><input id="ow-t" class="own-input" maxlength="70" value="${esc(text)}" placeholder="Tap the words, or type">
+    const m = modal(`<h2>${esc(title)}</h2><div class="own"><input id="ow-t" class="own-input" maxlength="120" value="${esc(text)}" placeholder="Tap the words, or type">
       <div class="own-row"><button class="tb" id="ow-back" aria-label="Delete a word">${IC.back}</button>${canListen() ? `<button class="tb" id="ow-mic" aria-label="Say it">${IC.mic}</button>` : ''}</div></div>
       <div class="tiles">${tiles.map((w) => `<button class="wt" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       <div class="row gap"><button class="btn" id="ow-x">Cancel</button><button class="btn primary" id="ow-ok">${IC.check}<span>Done</span></button></div>`, { sheet: true });
     const inp = m.$('#ow-t');
-    m.root.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { sfx('tap'); const w = b.dataset.w; inp.value = (/[!?]/.test(w) ? inp.value.trimEnd() + w : `${inp.value.trimEnd()} ${w}`).trim().slice(0, 70); }; });
+    m.root.querySelectorAll('[data-w]').forEach((b) => { b.onclick = () => { sfx('tap'); const w = b.dataset.w; inp.value = (/[!?]/.test(w) ? inp.value.trimEnd() + w : `${inp.value.trimEnd()} ${w}`).trim().slice(0, 120); }; });
     m.$('#ow-back').onclick = () => { inp.value = inp.value.trim().split(' ').slice(0, -1).join(' '); };
-    const mic = m.$('#ow-mic'); if (mic) mic.onclick = async () => { mic.classList.add('rec'); const w = await listen(); mic.classList.remove('rec'); if (w) inp.value = `${inp.value} ${w}`.trim().slice(0, 70); };
+    const mic = m.$('#ow-mic'); if (mic) mic.onclick = async () => { mic.classList.add('rec'); const w = await listen(); mic.classList.remove('rec'); if (w) inp.value = `${inp.value} ${w}`.trim().slice(0, 120); };
     m.$('#ow-x').onclick = () => m.close();
     m.$('#ow-ok').onclick = () => { const t = inp.value.trim(); if (!t) { sfx('nope'); return; } m.close(); sfx('pop'); done(t.charAt(0).toUpperCase() + t.slice(1)); };
   }
@@ -500,13 +538,94 @@ app.register('page', (params) => {
     const title = story.own ? OWN_PROMPT[stage] : 'What happens now?';
     const m = modal(`<div class="cardpick"><div class="cp-head"><span class="cp-stage">Page ${idx + 1} of ${book.length} · ${STAGE_NAME[stage]}</span><h2>${esc(title)}</h2></div>
       <div class="cards">${pick.map((c, i) => `<button class="card ${c.twist ? 'twist' : ''}" data-i="${i}"><img src="${cardThumb(c)}" alt=""><span>${c.twist ? '<em>Twist!</em> ' : ''}${esc(fill(c.text, names))}</span></button>`).join('')}</div>
-      ${canRecord() ? `<button class="btn wide" id="cp-mine">${IC.mic}<span>My idea: say it out loud</span></button>` : ''}
+      ${canListen() || canRecord() ? `<button class="btn wide" id="cp-mine">${IC.mic}<span>My idea: say it out loud</span></button>` : ''}
       <button class="btn wide" id="cp-own">${IC.pencil}<span>${story.own ? 'Write my idea' : 'My idea: write it'}</span></button></div>`, { cls: 'wide' });
     m.root.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { const c = pick[+b.dataset.i]; m.close(); choose(c); }; });
-    const mine = m.$('#cp-mine'); if (mine) mine.onclick = () => { m.close(); recordSheet('What happens on this page?', async (blob) => { const id = await saveAudio(blob); award('record'); choose({ ...(GENERIC[stage][0]), text: 'My own idea', own: true }, id); }); };
-    m.$('#cp-own').onclick = () => { m.close(); ownWords('What happens on this page?', '', (t) => choose({ ...(GENERIC[stage][0]), text: t, narr: t, own: true })); };
+    const mine = m.$('#cp-mine'); if (mine) mine.onclick = () => { m.close(); sayIdea(stage); };
+    m.$('#cp-own').onclick = () => { m.close(); ownWords('What happens on this page?', '', (t) => choose(ownCard(t, stage))); };
     const read = async () => { await speak(story.own ? title : `Page ${idx + 1}. What happens now?`); for (const c of pick) { if (!document.body.contains(m.root)) return; await speak(fill(c.text, names), { interrupt: false }); } };
     read();
+  }
+  /** The page's title line: hear it, change the words, or pick a new idea. */
+  function renameBook() {
+    ownWords('What is your book called?', book.title, (t) => { checkpoint(); book.title = t; if (page.title && isCover) page.title.text = t; saveBook(book); changed(); buildTop(); say(`${t}. Great name!`); });
+  }
+  function untouched() { return page.objects.every((o) => o.t !== 'bubble' && !(o.strokes && o.strokes.length) && !(o.fills && Object.keys(o.fills).length)) && !page.ink.length; }
+  /** Big arrows at the sides of the page, like turning pages in a real book. */
+  function buildFlip() {
+    const chev = (d) => `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const made = book.pages.filter(Boolean).length;
+    let prev = null; let next = null;
+    if (isCover) prev = { to: { index: Math.max(0, made - 1) }, label: `Page ${Math.max(1, made)}` };
+    else {
+      if (idx > 0) prev = { to: { index: idx - 1 }, label: `Page ${idx}` };
+      if (book.pages[idx + 1] || (!comic && idx + 1 < book.length)) next = { to: { index: idx + 1 }, label: `Page ${idx + 2}` };
+      else if (comic && book.cover && idx + 1 >= book.length) next = { to: { cover: true }, label: 'Cover' };
+    }
+    for (const [sel2, it, d] of [['#f-prev', prev, 'M15 5l-7 7 7 7'], ['#f-next', next, 'M9 5l7 7-7 7']]) {
+      const b = $(sel2); b.classList.toggle('hidden', !it); if (!it) continue;
+      b.innerHTML = `${chev(d)}<small>${it.label}</small>`; b.setAttribute('aria-label', it.label);
+      b.onclick = () => { sfx('page'); app.go('page', { bookId: book.id, ...it.to }); };
+    }
+  }
+  function planSheet() {
+    say(`Page ${idx + 1}: ${page.plan.text}`); if (page.plan.rec) getAudio(page.plan.rec).then(playBlob);
+    const m = modal(`<h2>Page ${idx + 1}</h2><p class="idea-text">${esc(page.plan.text)}</p>
+      <div class="row gap wrap"><button class="btn" id="ps-hear">${IC.sound}<span>Hear it</span></button><button class="btn" id="ps-edit">${IC.pencil}<span>Change the words</span></button><button class="btn" id="ps-new">${IC.idea}<span>A new idea</span></button><button class="btn primary" id="ps-x">Close</button></div>`, { small: true, dismiss: true });
+    m.$('#ps-hear').onclick = () => { sfx('tap'); if (page.plan.rec) getAudio(page.plan.rec).then(playBlob); else speak(page.plan.text); };
+    m.$('#ps-edit').onclick = () => { m.close(); ownWords(`Page ${idx + 1} is called...`, page.plan.text, (t) => {
+      checkpoint(); const old = page.plan.text; const fresh = page.plan.card && page.plan.card.own && untouched();
+      if (fresh) { const c2 = ownCard(t, arc(book.length)[Math.min(idx, arc(book.length).length - 1)]); page.plan = { ...page.plan, text: c2.text, card: c2 }; page.narration.text = c2.narr; changed(); refreshHead(); setScene(true); buildSide(); speak(c2.text); return; }
+      page.plan = { ...page.plan, text: t };
+      // the story line follows the title if it was the same words
+      if (page.plan.card && page.plan.card.own && page.narration.text.replace(/[.!?]$/, '') === old.replace(/[.!?]$/, '')) page.narration.text = /[.!?]$/.test(t) ? t : `${t}.`;
+      changed(); refreshHead(); buildSide(); speak(t);
+    }); };
+    m.$('#ps-new').onclick = () => { m.close(); cardPicker(); };
+    m.$('#ps-x').onclick = () => m.close();
+  }
+  /** Her own idea becomes the page: her words as the story line, and a picture made from them. */
+  function ownCard(text, stage) {
+    let words = String(text).trim().replace(/\s+/g, ' ').replace(/\bi\b/g, 'I');
+    for (const p of allPeople()) words = words.replace(new RegExp(`\\b${p.name.replace(/[^A-Za-z ]/g, '')}\\b`, 'gi'), p.name);
+    const sentence = words.charAt(0).toUpperCase() + words.slice(1);
+    const sc = sceneFromWords(words, names, worldScene());
+    // things to say that fit her idea, not the story's usual lines
+    const th = (sc.t || []).map(([id]) => thingById(id)).find((x) => x && x.cat !== 'sky'); const T = th ? th.name.toLowerCase() : null;
+    const face = sc.p && sc.p[0] ? sc.p[0][2] : 'happy';
+    const lines = face === 'sad' || face === 'scared' ? { hero: ['Oh no!', 'What do we do now?', 'I feel sad.'], friend: ['Don\'t worry!', 'I\'ll help you!', 'We can fix it!'], pet: ['Woof?', 'Whimper...', 'Woof woof!'] }
+      : { hero: [T ? `Look at the ${T}!` : 'Look at this!', 'This is so much fun!', 'Wow!'], friend: ['Yay!', T ? `I love the ${T}!` : 'Me too!', 'Let\'s go!'], pet: ['Woof!', 'Woof woof!', 'Yip yip!'] };
+    return { ...(GENERIC[stage][0]), text: sentence, narr: /[.!?]$/.test(sentence) ? sentence : `${sentence}.`, scene: sc, lines, own: true };
+  }
+  /** Saying the idea out loud: the words appear as she talks, then become the page. */
+  function sayIdea(stage) {
+    const live = listenLive((t) => { const el2 = m.root.querySelector('#li-text'); if (el2) el2.textContent = t; });
+    if (!live) {
+      // no speech-to-text on this browser: keep her voice, then write the words with the word tiles
+      recordSheet('What happens on this page?', async (blob) => { const id = await saveAudio(blob); award('record'); say('Now tap the words to write it down.'); ownWords('Write what happens', '', (t) => choose(ownCard(t, stage), id)); });
+      return;
+    }
+    hush(); sfx('rec');
+    const m = modal(`<h2>Tell me what happens!</h2><div class="listening"><span class="mic-wave">${IC.mic}</span><p id="li-text" class="li-text">Listening...</p></div>
+      <div class="row gap wrap"><button class="btn" id="li-type">${IC.pencil}<span>Type it instead</span></button><button class="btn primary" id="li-done">${IC.check}<span>That's it</span></button></div>`, { small: true });
+    let finished = false;
+    const finish = async () => {
+      if (finished) return; finished = true; live.stop(); const t = (await live.done).trim();
+      m.close();
+      if (!t) { say('I didn\'t hear anything. Try again, or type it.'); confirmIdea('', stage); return; }
+      confirmIdea(t, stage);
+    };
+    m.$('#li-done').onclick = finish;
+    m.$('#li-type').onclick = () => { finished = true; live.stop(); m.close(); ownWords('What happens on this page?', '', (t) => choose(ownCard(t, stage))); };
+    live.done.then(() => { if (!finished) setTimeout(finish, 300); });
+  }
+  function confirmIdea(t, stage) {
+    const m = modal(`<h2>Your idea</h2><p class="idea-text">${t ? esc(t) : '...'}</p>
+      <div class="row gap wrap"><button class="btn" id="ci-again">${IC.mic}<span>Say it again</span></button><button class="btn" id="ci-type">${IC.pencil}<span>Change the words</span></button>${t ? `<button class="btn primary big" id="ci-ok">${IC.check}<span>Make the page</span></button>` : ''}</div>`, { small: true });
+    if (t) speak(t);
+    m.$('#ci-again').onclick = () => { m.close(); sayIdea(stage); };
+    m.$('#ci-type').onclick = () => { m.close(); ownWords('What happens on this page?', t, (x) => choose(ownCard(x, stage))); };
+    const ok = m.$('#ci-ok'); if (ok) ok.onclick = () => { m.close(); choose(ownCard(t, stage)); };
   }
   function cardThumb(c) {
     const bg = c.scene && c.scene.bg === '@' ? worldScene() : c.scene ? c.scene.bg : 'park';
@@ -518,10 +637,11 @@ app.register('page', (params) => {
     page.plan = { text: fill(c.text, names), card: c, rec };
     book.usedCards = [...(book.usedCards || []), c.text];
     if (c.twist) award('twist');
-    if (c.narr && !page.narration.text) page.narration.text = fill(c.narr, names);
+    if (c.narr && (c.own || !page.narration.text)) page.narration.text = fill(c.narr, names);
     if (c.place) book.world = c.place;
     changed(); refreshHead();
-    if (!page.objects.length) { setScene(true); say(`${c.own ? 'Great idea!' : 'Good choice!'} Here is a picture to start with. Move things, add more, then colour it in.`); }
+    // a picture nobody has touched yet follows the new idea; one she has worked on stays hers
+    if (!page.objects.length || (c.own && untouched())) { setScene(true); say(`${c.own ? 'Great idea!' : 'Good choice!'} Here is a picture to start with. Move things, colour them in, and tap Talk to make them speak.`); }
     else say('Good idea! Change the picture to match.');
     buildTools();
   }
@@ -801,9 +921,12 @@ app.register('page', (params) => {
     const thumbs = [];
     const count = comic ? book.length : Math.max(book.pages.length + 1, 1);
     for (let i = 0; i < count; i++) { const id = book.pages[i]; const pg = id ? await getPage(id) : null; thumbs.push({ i, pg }); }
-    const m = modal(`<h2>${esc(book.title)}</h2><div class="pagegrid">${book.cover && comic ? '<button class="pgt cover" data-i="cover"><span>Cover</span></button>' : ''}${thumbs.map(({ i, pg }) => `<button class="pgt ${i === idx && !isCover ? 'on' : ''} ${pg && pg.done ? 'done' : ''}" data-i="${i}">${pg ? `<img src="${pageImage(pg, book, 120).toDataURL()}" alt="">` : '<i>+</i>'}<span>${i + 1}${pg && pg.done ? ' ✓' : ''}</span></button>`).join('')}</div><button class="btn" id="pg-x">Close</button>`, { dismiss: true, cls: 'wide' });
+    const m = modal(`<h2>${esc(book.title)}</h2><div class="pagegrid">${book.cover && comic ? '<button class="pgt cover" data-i="cover"><span>Cover</span></button>' : ''}${thumbs.map(({ i, pg }) => `<button class="pgt ${i === idx && !isCover ? 'on' : ''} ${pg && pg.done ? 'done' : ''}" data-i="${i}">${pg ? `<img src="${pageImage(pg, book, 120).toDataURL()}" alt="">` : '<i>+</i>'}<span>${i + 1}${pg && pg.done ? ' ✓' : ''}</span></button>`).join('')}</div><div class="row gap wrap"><button class="btn" id="pg-name">${IC.pencil}<span>Rename the book</span></button><button class="btn" id="pg-read">${IC.read}<span>Read the book</span></button><button class="btn" id="pg-pdf">${IC.share}<span>Save as PDF</span></button><button class="btn primary" id="pg-x">Close</button></div>`, { dismiss: true, cls: 'wide' });
     m.root.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => { m.close(); sfx('page'); if (b.dataset.i === 'cover') app.go('page', { bookId: book.id, cover: true }); else app.go('page', { bookId: book.id, index: +b.dataset.i }); }; });
     m.$('#pg-x').onclick = () => m.close();
+    m.$('#pg-read').onclick = () => { m.close(); app.go('read', { bookId: book.id }); };
+    m.$('#pg-pdf').onclick = () => { m.close(); exportPDF(book); };
+    m.$('#pg-name').onclick = () => { m.close(); renameBook(); };
   }
 
   async function pageDone() {
@@ -863,7 +986,8 @@ app.register('page', (params) => {
     [0, 1, 2].forEach((i) => { if (i < stars) setTimeout(() => sfx('star', i), 250 + i * 250); });
     say(stars === 3 ? 'Three stars! Fantastic!' : stars === 2 ? 'Two stars! Lovely work!' : 'One star! Every page counts.');
     await new Promise((res) => { m.$('#ps-ok').onclick = () => { m.close(); res(); }; });
-    await showStickers(takeNew());
+    // stickers stay special: one on each of the first few pages, then every third page (the rest wait in the queue)
+    if (!wasDone && (S.stats.pagesDone <= 3 || S.stats.pagesDone % 3 === 0)) await showStickers(grant(1, ['first-page']));
     for (const tr of checkTrophies()) await trophyPop(tr);
     sfx('page');
     if (comic && idx + 1 >= book.length) { await makeCover(); app.go('page', { bookId: book.id, cover: true }); }
@@ -895,7 +1019,7 @@ app.register('page', (params) => {
       <div class="reviews">${reviews.map((r, i) => `<div class="review" style="animation-delay:${0.6 + i * 0.5}s"><b>★★★★★</b><span>"${esc(r.q)}"</span><i>${esc(r.who.name)}</i></div>`).join('')}</div>
       <div class="row gap"><button class="btn" id="l-desk">${IC.home}<span>Bookshelf</span></button><button class="btn primary big" id="l-read">${IC.read}<span>Read my book</span></button></div></div>`, { cls: 'wide' });
     (async () => { await speak(`Published! ${book.title}, by ${book.authorName}.`); for (const r of reviews) { if (!document.body.contains(m.root)) return; await speak(`${r.who.name} says: ${r.q}`, { interrupt: false, who: r.who }); } })();
-    await showStickers(takeNew()); for (const tr of checkTrophies()) await trophyPop(tr);
+    await showStickers(grant(2, ['comic1'])); for (const tr of checkTrophies()) await trophyPop(tr);
     m.$('#l-desk').onclick = () => { m.close(); app.go('desk'); };
     m.$('#l-read').onclick = () => { m.close(); app.go('read', { bookId: book.id }); };
   }
@@ -931,7 +1055,7 @@ app.register('page', (params) => {
   let ro = null; if (window.ResizeObserver) { ro = new ResizeObserver(() => { const r = box.getBoundingClientRect(); if (Math.abs(r.width - cw) > 1 || Math.abs(r.height - ch) > 1) layout(); }); ro.observe(box); }
   return {
     resize: onResize,
-    destroy() { const rc = document.getElementById('rot-card'); if (rc) rc.remove(); destroyed = true; cancelAnimationFrame(raf); clearInterval(nudge); setHelp(null); if (ro) ro.disconnect(); delete window.__ed; },
+    destroy() { document.body.classList.remove('ed-wide'); const rc = document.getElementById('rot-card'); if (rc) rc.remove(); destroyed = true; cancelAnimationFrame(raf); clearInterval(nudge); setHelp(null); if (ro) ro.disconnect(); delete window.__ed; },
     key(e) { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } if ((e.key === 'Delete' || e.key === 'Backspace') && sel && !e.target.closest('input')) { selAction('bin'); } },
   };
 });

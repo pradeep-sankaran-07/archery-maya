@@ -7,18 +7,20 @@ Play: https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/
 ## The two books
 
 - **Comic book (purple).** Four short choices first: what kind of story (and where), who is in it, how long (4, 8 or 15 pages) and the title. Then on every page:
-  1. **What happens now?** She picks one of three story cards, says her own idea out loud, or writes it.
+  1. **What happens now?** She picks one of three story cards, or says or types her own idea. Her own words become the page title and the story line, and the starting picture is built from them: "Maya rides the night bus in London" gives a night street with a double-decker bus, a phone box, the moon and Maya. Tapping the page title lets her hear it, change the words or pick a new idea.
   2. **Scene.** "Set the scene for me" makes a starting picture, or she builds it from the library. Things can be moved, made bigger or smaller, flipped, turned and layered. People get a pose, a face and an outfit.
   3. **Colour.** The smart crayon keeps colour inside the part she started on and behind anything standing in front. When a part is about 70% coloured in one colour, it fills in neatly. People keep their colours on every page of the book.
-  4. **Words.** She taps a person, then picks one of three lines written for that page, makes her own with word tiles, or records her own voice. There are also thought bubbles, shouts, caption boxes and sound words.
+  4. **Words.** She taps **Talk** (also in the Scene step) and picks who is talking, or taps a person, then picks one of three lines written for that page, makes her own with word tiles, or records her own voice. There are also thought bubbles, shouts, caption boxes and sound words.
   5. **Page done.** One friendly suggestion, then the page is inked, given stars, and turns.
+
+  Big arrows at the sides of the page go back and forward through the pages, and the page button opens every page at once (with Rename the book, Read and Save as PDF).
 
   At the end she makes the cover and presses Publish. The book gets reviews from the family and can be read aloud, sent or printed. "Part 2" starts a sequel with the same coloured cast.
 - **Drawing book (blue).** 100 pages, no story. The same library and crayons, with a pencil, a ruler that snaps straight, and an idea button.
 
 ## The library
 
-About 175 things, 25 backdrops, all 32 family members (from `src/config.js`) in 6 poses and 6 faces, extras, and 11 outfits. Worlds are bucketed:
+About 190 things, 27 backdrops, all 32 family members (from `src/config.js`) in 6 poses and 6 faces, extras (including Santa, an elf and a nisse), and 13 outfits. There is a Christmas shelf with a Christmas tree, Santa, reindeer, a sleigh, presents, a snowman, stockings, a fireplace and more. Worlds are bucketed:
 
 - film worlds from Math Quest (`math-quest/src/themes.js`);
 - game worlds from Archery Maya, Football Blah-Blah and Architect Blah-Blah;
@@ -31,11 +33,17 @@ Each family member has a look (hair and one feature) in `LOOKS` in `src/art/peop
 
 ## Rewards
 
-Stars per page, about 30 stickers (which can be stuck on pages and covers), 11 trophies, and unlocks: glitter, neon, gold and rainbow crayons, squared and old-map paper, and two outfits.
+Stars per page, about 30 stickers (which can be stuck on pages and covers), 11 trophies, and unlocks: glitter, neon, gold and rainbow crayons, squared and old-map paper, and two outfits. Stickers she earns wait in a queue and are handed out a few at a time (one on each of her first pages, then every third page, and one for each published book), so they stay special.
+
+## Sharing and printing
+
+Any book, comic or drawing, can be saved as a PDF (A4, one page per sheet): from the reader, from the page list in the editor, or from the grown-up corner. On phones and tablets it opens the share menu; on a laptop it downloads.
 
 ## Saving
 
 Everything is saved in the browser (IndexedDB) a moment after each change, and the game opens on the last book and page. The grown-up corner (hold the gear for 2 seconds) can delete books, back up everything to a file, and move a book to another device. On iPhone and iPad, add the game to the Home Screen first: Safari can clear a website's data after a week without a visit.
+
+Updates never touch saved books: the database name and layout stay the same, and any new fields are optional. Before an update ships, a test makes books on the live version and opens them with the new one in the same browser.
 
 ## Run it
 
@@ -61,6 +69,7 @@ src/art/things.js      the library of things
 src/art/scenes.js      backdrops that fit any panel
 src/data/library.js    shelves, worlds and search
 src/data/stories.js    story types, cards, lines, twists, titles
+src/data/words.js      turns her own idea into a picture (place, people, things)
 src/data/rewards.js    stickers, trophies, unlocks
 src/editor/page.js     page model, panels, rendering, free colouring regions
 src/editor/colour.js   the smart crayon
