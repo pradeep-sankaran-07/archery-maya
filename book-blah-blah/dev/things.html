@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>things</title>
+<style>body{margin:0;background:#e8e2d6;font:11px sans-serif} canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import { THINGS, thingArt } from '../src/art/things.js';
+import { SCENES, sceneArt } from '../src/art/scenes.js';
+import { drawArt } from '../src/art/lineart.js';
+const q = new URLSearchParams(location.search);
+const scenes = q.get('m') === 'scenes';
+const c = document.getElementById('c'); const x = c.getContext('2d');
+const list = scenes ? SCENES : THINGS.slice(+(q.get('from') || 0), +(q.get('to') || 999));
+const cols = +(q.get('cols') || 12); const cell = +(q.get('cell') || 130); const ch = scenes ? cell * 0.8 : cell;
+c.width = cols * cell; c.height = Math.ceil(list.length / cols) * ch;
+x.fillStyle = '#fffdf8'; x.fillRect(0, 0, c.width, c.height);
+list.forEach((t, i) => {
+  const art = scenes ? sceneArt(t.id, 600, 420) : thingArt(t.id);
+  const s = Math.min((cell - 10) / art.w, (ch - 22) / art.h);
+  x.save(); x.translate((i % cols) * cell + (cell - art.w * s) / 2, Math.floor(i / cols) * ch + 4); x.scale(s, s);
+  drawArt(x, art, { ink: 2.2 / s }); x.restore();
+  x.fillStyle = '#333'; x.fillText(t.name, (i % cols) * cell + 4, Math.floor(i / cols) * ch + ch - 6);
+});
+document.title = 'ready';
+</script></body></html>
