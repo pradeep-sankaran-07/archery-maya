@@ -193,14 +193,25 @@ app.register('page', (params) => {
   // ── right side: library, crayons, words ──
   function buildSide() {
     side.innerHTML = ''; side.className = `ed-side side-${mode}`; drawerOpen = false; root.classList.remove('drawer');
-    if (mode === 'scene') buildLibrary();
+    if (mode === 'scene') { if (phone()) buildStrip(); else buildLibrary(); }
     else if (mode === 'colour') buildCrayons();
     else if (mode === 'words') buildWords();
     else if (mode === 'draw') buildDrawSide();
   }
-  function openDrawer() { if (!phone()) return; drawerOpen = true; root.classList.add('drawer'); if (mode === 'scene' && !side.children.length) buildLibrary(); const x = el(`<button class="drawer-close">${IC.x}<span>Close</span></button>`); x.onclick = () => closeDrawer(); side.prepend(x); }
-  function closeDrawer() { drawerOpen = false; root.classList.remove('drawer'); const x = side.querySelector('.drawer-close'); if (x) x.remove(); }
+  function openDrawer() { if (!phone()) return; drawerOpen = true; root.classList.add('drawer'); if (mode === 'scene') buildLibrary(); const x = el(`<button class="drawer-close">${IC.x}<span>Close</span></button>`); x.onclick = () => closeDrawer(); side.prepend(x); }
+  function closeDrawer() { const was = drawerOpen; drawerOpen = false; root.classList.remove('drawer'); const x = side.querySelector('.drawer-close'); if (x) x.remove(); if (was && mode === 'scene' && phone()) buildStrip(); }
 
+  /** On phones: a row of suggested things under the page, and a button for everything else. */
+  function buildStrip() {
+    const castIds = [names.heroId, names.friendId, names.petId].filter(Boolean);
+    const w = worldById(book.world || '');
+    const pick = [...castIds.map((id) => entries().find((e) => e.kind === 'person' && e.id === id)), ...((w && w.things) || []).map((id) => entries().find((e) => e.kind === 'thing' && e.id === id)), ...(S.recent || []).map((k) => entries().find((e) => `${e.kind}:${e.id}` === k))].filter(Boolean);
+    const list = [...new Map(pick.map((e) => [`${e.kind}:${e.id}`, e])).values()].slice(0, 16);
+    const fill = list.length ? list : ['maya', 'benji', 'tree-oak', 'house-wood', 'car', 'sun', 'cloud', 'flowers'].map((id) => entries().find((e) => e.id === id)).filter(Boolean);
+    side.innerHTML = `<div class="lib-strip"><button class="tile all" id="ls-all"><i>${IC.search}</i><b>All things</b></button><div class="strip-row"></div></div>`;
+    const row = side.querySelector('.strip-row'); const tmp = el('<div></div>'); tiles(tmp, fill); row.append(...tmp.querySelector('.lib-tiles').children);
+    side.querySelector('#ls-all').onclick = () => { sfx('tap'); openDrawer(); };
+  }
   function buildLibrary() {
     side.innerHTML = `<div class="lib">
       <div class="searchbar"><span class="mag">${IC.search}</span><input id="l-q" type="search" placeholder="Search for anything..." autocomplete="off" enterkeyhint="search">${canListen() ? `<button class="mic" id="l-mic" aria-label="Say it">${IC.mic}</button>` : ''}</div>

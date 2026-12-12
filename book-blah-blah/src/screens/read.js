@@ -20,8 +20,8 @@ app.register('read', (params) => {
       <button class="btn primary" id="r-read">${IC.read}<span>Read to me</span></button>
       <button class="btn" id="r-edit">${IC.pencil}<span>Change</span></button>
       <button class="btn" id="r-share">${IC.share}<span>Send</span></button>
-      <button class="btn" id="r-print">${IC.print}<span>Print</span></button>
-      ${book.kind === 'comic' ? `<button class="btn" id="r-seq">2️⃣<span>Part 2</span></button>` : ''}
+      <button class="btn hide-phone" id="r-print">${IC.print}<span>Print</span></button>
+      ${book.kind === 'comic' ? `<button class="btn" id="r-seq">${IC.plus}<span>Part 2</span></button>` : ''}
       </div></div>`);
   app.stage.appendChild(root); const spread = root.querySelector('#r-spread');
   (async () => {
@@ -29,7 +29,7 @@ app.register('read', (params) => {
     if (book.cover) list.push(await getPage(book.cover));
     for (const id of book.pages) { const pg = await getPage(id); if (pg) list.push(pg); }
     if (book.endPage) list.push(await getPage(book.endPage));
-    pages = list.filter(Boolean); show(0, 0); say(`${book.title}, by ${book.authorName}. Tap Read to me!`);
+    pages = list.filter(Boolean); show(0, 0); say(`${book.title}${/[!?.]$/.test(book.title) ? '' : ','} by ${book.authorName}. Tap Read to me!`);
   })();
   const imgCache = new Map();
   function img(i) { const pg = pages[i]; if (!pg) return ''; if (!imgCache.has(pg.id)) imgCache.set(pg.id, pageImage(pg, book, 900, { number: i }).toDataURL('image/jpeg', 0.9)); return imgCache.get(pg.id); }

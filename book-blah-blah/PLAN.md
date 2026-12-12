@@ -288,4 +288,44 @@ A done page is fixed in the book. "Change this page" in the book view reopens it
 
 ## 8-year-old checklist
 
-(Filled in after testing.)
+Tested with a script that plays the game the way a child would: real taps, drags and crayon scribbles sent through the browser's touch input (mouse on the laptop size), on the production build in Chromium. Each run: first launch, a 4-page comic book from setup to Publish and Read to me, a reload in the middle, then a drawing book page with a library thing, a pencil circle, a ruler line and crayon inside the circle. Screenshots of every step were read by eye.
+
+| Screen | Size (CSS px) | Input | Result |
+|---|---|---|---|
+| iPhone, upright | 390 x 844 | touch | whole flow, no errors |
+| iPhone, sideways | 844 x 390 | touch | shows "turn your phone upright"; "keep going sideways" also works, no errors |
+| Galaxy S26, upright | 412 x 915 | touch | whole flow, no errors |
+| Galaxy S26, sideways | 915 x 412 | touch | as iPhone sideways, no errors |
+| Galaxy Tab, upright | 800 x 1280 | touch | whole flow, no errors |
+| Galaxy Tab, sideways | 1280 x 800 | touch | whole flow, no errors |
+| MacBook | 1440 x 900 | mouse | whole flow, no errors |
+
+| Check | How | Result |
+|---|---|---|
+| Every control she has to press is visible, not covered, and at least 40 px | The script flags anything that fails while it plays | Nothing flagged on any size (sideways phones: only the intended turn-upright card) |
+| Colouring stays inside parts and tidies up | A normal scribble over a shirt and over the sky | Both filled neatly on the first pass; colour stays on the person on later pages and the cover |
+| Starting a stroke slightly off a part | The part is chosen from where most of the first bit of the stroke lands | Colours what she meant |
+| Saving | Reload in the middle of the run; a 100-page drawing book and a 15-page comic written and read back | Back on the desk with everything there; the 101-page grid opens in about half a second |
+| Moving a book to another device | Book file exported on a laptop profile, opened on a phone profile | The book opens with its pages |
+| Speed | Crayon stroke at phone size with the CPU slowed 4 times | No slow touch handlers (none over 16 ms) |
+| Taps after a stroke | Some browsers swallow the click of the next tap after a finger stroke | Found in testing; the game now clicks for a lost tap, never twice |
+
+Time for a Quick book: the script makes a 4-page book in about 75 seconds of actions. With a child listening to the voice, choosing cards and colouring 3 to 5 parts a page, that is roughly 15 to 20 minutes for the first book. It is faster later because people keep their colours.
+
+**The independent playtest review of the built game** (run on the same screenshots and with its own taps) found these, all fixed before release:
+
+| Finding | Fix |
+|---|---|
+| Phones held sideways: page too small, setup footer covering things | A turn-upright card (with "keep going sideways"); "Where?" moved to its own setup step |
+| A blank page after picking a story card | The picture now builds itself; the wand makes another picture |
+| The crayon coloured whatever the finger touched first | The part is chosen from most of the first part of the stroke |
+| Half-coloured parts looked messy and were copied to the cover | One even crayon pass; at Page done she is asked whether to finish parts she started; the cover takes only finished colours |
+| The character toolbar was big and wordy | 5 buttons plus More; it closes when the step changes and avoids covering the person |
+| Step tabs showed only numbers on some sizes | Icons on every step; "Pictures" renamed "Boxes" |
+| It did not look enough like a comic | Bigger characters, a close-up box on the big moments, thicker inked borders |
+| On phones the library was hidden in a drawer, new things landed on the hero | A strip of suggested things under the page; new things land in an empty spot |
+| Small things | Bigger zoom buttons, reader labels and a clear "Part 2" button, no double punctuation |
+
+Built beyond the plan: 6 poses and 6 faces (the plan said 4 and 5), and about 175 things (the plan said 150 to 180).
+
+Not tested: real Safari on an iPhone or iPad and Samsung Internet, because only Chromium was available here. Voices, recording and speech to text depend on each device's browser.
