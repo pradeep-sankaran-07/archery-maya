@@ -18,6 +18,8 @@ export const CATS = [
   { id: 'food', name: 'Food & party', emoji: '🎂' },
   { id: 'sports', name: 'Sport & music', emoji: '⚽' },
   { id: 'sky', name: 'Sky', emoji: '☀️' },
+  { id: 'christmas', name: 'Christmas', emoji: '🎄' },
+  { id: 'magic', name: 'Magic school', emoji: '🪄' },
   { id: 'worlds', name: 'Worlds', emoji: '🌍' },
   { id: 'stickers', name: 'Stickers', emoji: '⭐' },
 ];
@@ -70,6 +72,8 @@ const EVERYDAY = [
   { id: 'e-farm', name: 'Farm', emoji: '🚜', scenes: ['farm'], things: ['barn', 'tractor', 'cow', 'pig', 'sheep', 'chicken', 'horse', 'fence'] },
   { id: 'e-city', name: 'City', emoji: '🏙️', scenes: ['city', 'street'], things: ['flats', 'shop', 'car', 'bus', 'traffic-light', 'road', 'crossing', 'lamp-post'] },
   { id: 'e-space', name: 'Space', emoji: '🚀', scenes: ['space'], things: ['rocket', 'star', 'moon', 'planet'] },
+  { id: 'e-christmas', name: 'Christmas', emoji: '🎄', scenes: ['xmas-room', 'xmas-night', 'snow'], things: ['xmas-tree', 'snowman', 'reindeer', 'sleigh', 'present-pile', 'stocking', 'candy-cane', 'gingerbread', 'wreath', 'bauble', 'bells', 'xmas-lights', 'fireplace', 'holly', 'cookies-milk', 'star'], outfits: ['santa', 'elf'] },
+  { id: 'e-magic', name: 'Magic school', emoji: '🪄', scenes: ['castle-night', 'great-hall'], things: ['magic-castle', 'wand', 'broom', 'owl', 'owl-letter', 'cauldron', 'potions', 'spellbook', 'wizard-hat', 'candles', 'crystal-ball', 'dragon', 'winged-ball', 'trunk', 'steam-train', 'cat', 'frog'], outfits: ['wizard', 'wizard-hat'] },
   { id: 'e-snow', name: 'Winter', emoji: '❄️', scenes: ['snow'], things: ['igloo', 'snowflake', 'penguin', 'skis', 'tree-pine'] },
 ];
 
@@ -94,7 +98,7 @@ export function entries() {
   if (ENTRIES) return ENTRIES;
   ENTRIES = [
     ...SCENES.map((s) => ({ kind: 'scene', id: s.id, name: s.name, cat: 'scenes', tags: s.tags })),
-    ...allPeople().map((p) => ({ kind: 'person', id: p.id, name: p.name, cat: 'people', tags: `${p.name} ${p.group} person people ${p.body === 'dog' ? 'dog pet benji' : ''} ${p.body}`, group: p.group })),
+    ...allPeople().map((p) => ({ kind: 'person', id: p.id, name: p.name, cat: 'people', tags: `${p.name} ${p.group} person people ${p.body === 'dog' ? 'dog pet benji' : ''} ${p.body} ${p.tags || ''}`, group: p.group })),
     ...THINGS.map((t) => ({ kind: 'thing', id: t.id, name: t.name, cat: t.cat, tags: `${t.name} ${t.tags}` })),
     ...OUTFITS.filter((o) => o.id !== 'none').map((o) => ({ kind: 'outfit', id: o.id, name: o.name, cat: 'people', tags: `${o.name} ${o.tags || ''} outfit costume clothes dress up`, locked: o.locked })),
   ];
@@ -106,19 +110,28 @@ export function entries() {
   }
   return ENTRIES;
 }
-export function inCategory(cat) { return entries().filter((e) => e.cat === cat && !(e.kind === 'outfit')); }
+export function inCategory(cat) {
+  // Christmas gathers everything Christmassy: Santa and his helpers, the backdrops, the outfits and the things
+  if (cat === 'magic') { const xs = entries().filter((e) => e.cat === 'magic' || /\bwizard\b/.test(e.tags) && (e.kind !== 'thing' || ['owl', 'steam-train'].includes(e.id))); return [...xs.filter((e) => e.kind === 'scene'), ...xs.filter((e) => e.kind === 'person'), ...xs.filter((e) => e.kind === 'thing'), ...xs.filter((e) => e.kind === 'outfit')]; }
+  if (cat === 'christmas') { const xs = entries().filter((e) => /\bchristmas\b/.test(e.tags) && (e.cat === 'christmas' || e.kind !== 'thing')); return [...xs.filter((e) => e.kind === 'scene'), ...xs.filter((e) => e.kind === 'person'), ...xs.filter((e) => e.kind === 'thing'), ...xs.filter((e) => e.kind === 'outfit')]; }
+  return entries().filter((e) => e.cat === cat && !(e.kind === 'outfit'));
+}
 
 // ── search ────────────────────────────────────────────────────
 const NORSK = {
   tre: 'tree', trær: 'tree', hus: 'house', bil: 'car', hund: 'dog', katt: 'cat', skole: 'school', norge: 'norway', fjell: 'mountain', sol: 'sun', måne: 'moon', stjerne: 'star', sky: 'cloud', regn: 'rain', snø: 'snow',
   båt: 'boat', tog: 'train', fly: 'plane', buss: 'bus', sykkel: 'bike', hest: 'horse', ku: 'cow', gris: 'pig', sau: 'sheep', fisk: 'fish', fugl: 'bird', blomst: 'flower', kake: 'cake', is: 'ice cream', bok: 'book', seng: 'bed',
+  trollmann: 'wizard', heks: 'wizard', tryllestav: 'wand', kost: 'broom', ugle: 'owl', drage: 'dragon', magi: 'magic',
+  jul: 'christmas', juletre: 'christmas tree', julenisse: 'santa', nisse: 'nisse', pepperkake: 'gingerbread', snømann: 'snowman', reinsdyr: 'reindeer', julegave: 'present', julekule: 'bauble', peis: 'fireplace',
   bord: 'table', stol: 'chair', lampe: 'lamp', slott: 'castle', strand: 'beach', skog: 'forest', by: 'city', gård: 'farm', vei: 'road', ball: 'football', fotball: 'football', mål: 'goal', gave: 'present', ballong: 'balloons',
   løve: 'lion', apekatt: 'monkey', elefant: 'elephant', bjørn: 'bear', kanin: 'rabbit', frosk: 'frog', pingvin: 'penguin', sommerfugl: 'butterfly', ugle: 'owl', and: 'duck', høne: 'chicken', mamma: 'grown-ups', pappa: 'grown-ups', venn: 'kids',
 };
 const ALIAS = {
   greg: 'diary', gregory: 'diary', wimpy: 'diary', heffley: 'diary', rowley: 'diary', simba: 'lion king', nala: 'lion king', pumbaa: 'lion king', timon: 'lion king', scar: 'lion king', rafiki: 'monkey',
   genie: 'magic lamp', jasmine: 'princess', abu: 'monkey', rajah: 'tiger', iago: 'parrot', barnum: 'ringmaster', showman: 'greatest showman', circus: 'circus', ducks: 'mighty ducks', hockey: 'hockey', jack: 'rock', dewey: 'rock',
-  elsa: 'snow', anna: 'snow', frozen: 'snow', mario: 'mushroom', minecraft: 'bricks', pokemon: 'animals', harry: 'castle', potter: 'castle', unicorn: 'unicorn', mum: 'grown-ups', mom: 'grown-ups', dad: 'grown-ups', granny: 'paati', grandma: 'paati', grandpa: 'thatha',
+  harry: 'wizard', potter: 'wizard', hogwarts: 'wizard castle', hermione: 'wizard', ron: 'wizard', weasley: 'wizard', dumbledore: 'wizard', hagrid: 'wizard', snape: 'wizard', voldemort: 'wizard', quidditch: 'broom wings', snitch: 'golden wing', hedwig: 'owl', gryffindor: 'wizard', slytherin: 'wizard', hufflepuff: 'wizard', ravenclaw: 'wizard', muggle: 'wizard', witch: 'wizard', wizards: 'wizard', wands: 'wand', spells: 'spell', potions: 'potion', brooms: 'broom', broomstick: 'broom',
+  claus: 'santa', rudolph: 'reindeer', xmas: 'christmas', 'father': 'santa', elves: 'elf', presents: 'present', gifts: 'present', gift: 'present',
+  elsa: 'snow', anna: 'snow', frozen: 'snow', mario: 'mushroom', minecraft: 'bricks', pokemon: 'animals', unicorn: 'unicorn', mum: 'grown-ups', mom: 'grown-ups', dad: 'grown-ups', granny: 'paati', grandma: 'paati', grandpa: 'thatha',
 };
 function lev(a, b) {
   if (Math.abs(a.length - b.length) > 2) return 9;
@@ -133,7 +146,7 @@ export function search(q) {
   if (!words.length) return { results: [], note: null };
   let note = null;
   words = words.flatMap((w) => {
-    if (ALIAS[w]) { if (['greg', 'gregory', 'wimpy', 'heffley', 'rowley'].includes(w)) note = 'I can\'t draw Greg, but here is a funny diary-kid outfit for one of your family!'; return ALIAS[w].split(' '); }
+    if (ALIAS[w]) { if (['greg', 'gregory', 'wimpy', 'heffley', 'rowley'].includes(w)) note = 'I can\'t draw Greg, but here is a funny diary-kid outfit for one of your family!'; if (['harry', 'potter', 'hermione', 'ron', 'weasley', 'dumbledore', 'hagrid', 'snape', 'voldemort'].includes(w)) note = 'I can\'t draw the people from the film, but here is a magic school! Put a wizard robe on anyone in your family.'; return ALIAS[w].split(' '); }
     if (NORSK[w]) return NORSK[w].split(' ');
     return [w];
   });

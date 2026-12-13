@@ -186,3 +186,57 @@ S('night', 'Night town', 'night town stars moon dark sleep', (a, w, h) => {
   while (x < w) { const bw = w * 0.16; const top = gy - h * (0.18 + (i % 3) * 0.06); a.piece('houses', poly([[x, gy], [x, top], [x + bw / 2, top - h * 0.08], [x + bw, top], [x + bw, gy]])); a.piece('lights', rect(x + bw * 0.35, top + 14, bw * 0.3, bw * 0.24)); x += bw; i++; }
   a.piece('ground', rect(0, gy, w, h - gy));
 });
+
+S('xmas-room', 'Christmas living room', 'christmas jul living room home fireplace window snow cosy', (a, w, h) => {
+  const fy = h * 0.72; a.piece('wall', rect(0, 0, w, fy));
+  a.piece('window', rect(w * 0.6, h * 0.1, w * 0.3, h * 0.3)); a.piece('snowsky', rect(w * 0.62, h * 0.115, w * 0.26, h * 0.27)).line(`M${w * 0.75} ${h * 0.115}v${h * 0.27}M${w * 0.62} ${h * 0.25}h${w * 0.26}`, 0.5).dot(ell(w * 0.66, h * 0.15, 4)).dot(ell(w * 0.72, h * 0.2, 3)).dot(ell(w * 0.83, h * 0.14, 4)).dot(ell(w * 0.86, h * 0.31, 3)).dot(ell(w * 0.69, h * 0.33, 3));
+  a.piece('garland', `M0 ${h * 0.06}Q${w * 0.15} ${h * 0.12} ${w * 0.3} ${h * 0.06}Q${w * 0.45} ${h * 0.12} ${w * 0.55} ${h * 0.06}L${w * 0.55} ${h * 0.08}Q${w * 0.45} ${h * 0.14} ${w * 0.3} ${h * 0.08}Q${w * 0.15} ${h * 0.14} 0 ${h * 0.08}Z`);
+  a.piece('skirting', rect(0, fy - 18, w, 18));
+  const fl = a.piece('floor', rect(0, fy, w, h - fy)); for (let y = fy + 30; y < h; y += 30) fl.line(`M0 ${y}H${w}`, 0.3);
+  a.piece('rug', ell(w * 0.45, fy + (h - fy) * 0.55, w * 0.3, (h - fy) * 0.3));
+});
+S('xmas-night', 'Christmas night', 'christmas jul night snow village stars santa sleigh', (a, w, h) => {
+  const sk = a.piece('sky', rect(0, 0, w, h), { weight: 0.01 }); const r = rng(7); for (let i = 0; i < 20; i++) sk.dot(ell(r() * w, r() * h * 0.45, 2 + r() * 1.5));
+  a.piece('moon', ell(w * 0.82, h * 0.14, Math.min(w, h) * 0.06));
+  const gy = h * 0.68; let x = 0; let i = 0;
+  while (x < w) { const bw = w * 0.17; const top = gy - h * (0.16 + (i % 3) * 0.05); a.piece('houses', poly([[x, gy], [x, top], [x + bw / 2, top - h * 0.08], [x + bw, top], [x + bw, gy]])); a.piece('roofsnow', poly([[x - 4, top + 2], [x + bw / 2, top - h * 0.08 - 4], [x + bw + 4, top + 2], [x + bw, top + 10], [x + bw / 2, top - h * 0.08 + 8], [x, top + 10]])); a.piece('lights', rect(x + bw * 0.35, top + 16, bw * 0.3, bw * 0.24)); x += bw; i++; }
+  a.piece('snow', `M0 ${gy}Q${w * 0.4} ${gy - h * 0.03} ${w} ${gy + h * 0.01}V${h}H0Z`);
+});
+S('library', 'Library', 'library books reading read shelves school quiet', (a, w, h) => {
+  const fy = h * 0.72; a.piece('wall', rect(0, 0, w, fy));
+  const r = rng(5);
+  for (const [x0, x1] of [[0.03, 0.47], [0.53, 0.97]]) {
+    a.piece('shelves', rect(w * x0, h * 0.06, w * (x1 - x0), fy - h * 0.06 - 4));
+    for (let s = 0; s < 4; s++) {
+      const y = h * 0.09 + s * ((fy - h * 0.12) / 4); const sh = (fy - h * 0.12) / 4 - 10; let x = w * x0 + 10;
+      while (x < w * x1 - 26) { const bw = 12 + Math.floor(r() * 12); const bh = sh * (0.65 + r() * 0.3); a.piece(`books${(s + Math.floor(x)) % 3 + 1}`, rect(x, y + sh - bh, bw, bh)); x += bw + 2; }
+      a.piece('shelves', rect(w * x0, y + sh, w * (x1 - x0), 8));
+    }
+  }
+  a.piece('floor', rect(0, fy, w, h - fy)).line(Array.from({ length: 8 }, (_, i) => `M${i * w / 8} ${fy}V${h}`).join(''), 0.3);
+  a.piece('rug', ell(w * 0.5, fy + (h - fy) * 0.55, w * 0.32, (h - fy) * 0.28));
+});
+S('great-hall', 'Great hall', 'wizard magic school hall castle feast candles dinner', (a, w, h) => {
+  const cy = h * 0.3; const fy = h * 0.66;
+  const sk = a.piece('ceiling', rect(0, 0, w, cy), { weight: 0.01 }); const r = rng(9); for (let i = 0; i < 22; i++) sk.dot(ell(r() * w, r() * cy * 0.9, 1.8 + r() * 1.4));
+  a.piece('wall', rect(0, cy, w, fy - cy)).line(Array.from({ length: 6 }, (_, i) => `M0 ${cy + (i + 1) * (fy - cy) / 7}H${w}`).join(''), 0.2);
+  for (const x of [0.16, 0.5, 0.84]) a.piece('windows', `M${w * x - w * 0.06} ${fy - 30}V${cy + 50}A${w * 0.06} ${w * 0.06} 0 0 1 ${w * x + w * 0.06} ${cy + 50}V${fy - 30}Z`).line(`M${w * x} ${cy + 10}V${fy - 30}M${w * x - w * 0.06} ${(cy + fy) / 2}H${w * x + w * 0.06}`, 0.4);
+  [0.33, 0.67].forEach((x, i) => a.piece(`banner${i + 1}`, poly([[w * x - w * 0.045, cy + 6], [w * x + w * 0.045, cy + 6], [w * x + w * 0.045, cy + (fy - cy) * 0.55], [w * x, cy + (fy - cy) * 0.66], [w * x - w * 0.045, cy + (fy - cy) * 0.55]])));
+  a.piece('floor', rect(0, fy, w, h - fy));
+  for (const [x0, x1] of [[0.06, 0.4], [0.6, 0.94]]) { a.piece('tables', poly([[w * x0 + 20, fy + 10], [w * x1 - 20, fy + 10], [w * x1, h], [w * x0, h]])).line(`M${w * (x0 + x1) / 2} ${fy + 16}V${h - 4}`, 0.3); }
+  for (let i = 0; i < 7; i++) { const x = w * (0.08 + i * 0.14); const y = cy * (0.4 + (i % 3) * 0.18); a.piece('candles', rr(x - 6, y, 12, 30, 3)); a.piece('flames', `M${x} ${y - 2}Q${x - 6} ${y - 8} ${x} ${y - 20}Q${x + 6} ${y - 8} ${x} ${y - 2}Z`); }
+});
+S('castle-night', 'Wizard school', 'wizard magic school castle night lake mountains hogwarts', (a, w, h) => {
+  const sk = a.piece('sky', rect(0, 0, w, h), { weight: 0.01 }); const r = rng(11); for (let i = 0; i < 18; i++) sk.dot(ell(r() * w, r() * h * 0.4, 2 + r() * 1.5));
+  a.piece('moon', ell(w * 0.15, h * 0.13, Math.min(w, h) * 0.06));
+  a.piece('mountains', `M0 ${h * 0.6}L${w * 0.2} ${h * 0.38}L${w * 0.38} ${h * 0.56}L${w * 0.62} ${h * 0.34}L${w * 0.84} ${h * 0.52}L${w} ${h * 0.42}V${h * 0.7}H0Z`);
+  const base = h * 0.58; const cx = w * 0.56;
+  a.piece('cliff', `M${cx - w * 0.36} ${h * 0.72}Q${cx - w * 0.3} ${base} ${cx - w * 0.2} ${base - 6}H${cx + w * 0.22}Q${cx + w * 0.32} ${base} ${cx + w * 0.38} ${h * 0.72}Z`);
+  for (const [dx, tw, th] of [[-0.18, 0.06, 0.2], [-0.1, 0.07, 0.3], [0, 0.09, 0.4], [0.1, 0.06, 0.26], [0.17, 0.06, 0.18]]) {
+    const x = cx + w * dx; const top = base - h * th; a.piece('castle', rect(x - w * tw / 2, top, w * tw, base - top));
+    a.piece('roofs', poly([[x - w * tw / 2 - 4, top + 2], [x, top - w * tw * 1.3], [x + w * tw / 2 + 4, top + 2]]));
+    a.piece('windows', rr(x - 4, top + 12, 8, 14, 4));
+  }
+  a.piece('castle', rect(cx - w * 0.2, base - h * 0.1, w * 0.4, h * 0.1));
+  a.piece('lake', `M0 ${h * 0.7}Q${w * 0.5} ${h * 0.68} ${w} ${h * 0.7}V${h}H0Z`).line(`M${w * 0.1} ${h * 0.8}h${w * 0.12}M${w * 0.5} ${h * 0.86}h${w * 0.16}M${w * 0.3} ${h * 0.93}h${w * 0.1}`, 0.4);
+});

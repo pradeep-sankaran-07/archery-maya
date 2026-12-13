@@ -85,12 +85,12 @@ T('pond', 'Pond', 'nature', 'pond lake water duck frog', 300, 90, (a, w, h) => {
 // ── sky ────────────────────────────────────────────────────────
 T('sun', 'Sun', 'sky', 'sun sky sunny summer day', 200, 200, (a, w, h) => { const pts = []; for (let i = 0; i < 24; i++) { const ang = (i / 24) * Math.PI * 2; const r = i % 2 ? 66 : 96; pts.push([w / 2 + Math.cos(ang) * r, h / 2 + Math.sin(ang) * r]); } a.piece('rays', poly(pts)); a.piece('sun', ell(w / 2, h / 2, 58)); });
 T('moon', 'Moon', 'sky', 'moon night sky', 150, 160, (a, w, h) => { a.piece('moon', `M${w * 0.6} 6A${w * 0.48} ${h * 0.48} 0 1 0 ${w * 0.62} ${h - 6}A${w * 0.36} ${h * 0.4} 0 1 1 ${w * 0.6} 6Z`).line(ell(w * 0.3, h * 0.5, 8), 0.4).line(ell(w * 0.38, h * 0.72, 6), 0.4); });
-T('star', 'Star', 'sky', 'star night sky space', 120, 120, (a, w, h) => { const pts = []; for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + (i / 10) * Math.PI * 2; const r = i % 2 ? 24 : 56; pts.push([w / 2 + Math.cos(ang) * r, h / 2 + 6 + Math.sin(ang) * r]); } a.piece('star', poly(pts)); });
+T('star', 'Star', 'sky', 'star night sky space christmas jul', 120, 120, (a, w, h) => { const pts = []; for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + (i / 10) * Math.PI * 2; const r = i % 2 ? 24 : 56; pts.push([w / 2 + Math.cos(ang) * r, h / 2 + 6 + Math.sin(ang) * r]); } a.piece('star', poly(pts)); });
 T('cloud', 'Cloud', 'sky', 'cloud sky weather', 280, 140, (a, w, h) => { a.piece('cloud', smooth([[20, h - 16], [10, h * 0.6], [40, h * 0.4], [70, h * 0.25], [110, h * 0.12], [160, h * 0.15], [190, h * 0.32], [230, h * 0.3], [w - 12, h * 0.55], [w - 20, h - 16]], true, 0.7)); });
 T('raincloud', 'Rain cloud', 'sky', 'rain cloud storm weather wet', 280, 230, (a, w, h) => { a.piece('cloud', smooth([[20, 120], [10, 80], [40, 60], [80, 30], [130, 18], [180, 26], [210, 50], [250, 52], [w - 10, 90], [w - 24, 122]], true, 0.7)); for (let i = 0; i < 6; i++) a.piece('rain', `M${50 + i * 36} ${150 + (i % 2) * 20}q-8 16 0 22q8 -6 0 -22Z`); });
 T('rainbow', 'Rainbow', 'sky', 'rainbow sky colours weather', 420, 230, (a, w, h) => { for (let i = 0; i < 5; i++) { const R = w / 2 - 4 - i * 26; const r2 = R - 26; a.piece(`band${i + 1}`, `M${w / 2 - R} ${h}A${R} ${R} 0 0 1 ${w / 2 + R} ${h}H${w / 2 + r2}A${r2} ${r2} 0 0 0 ${w / 2 - r2} ${h}Z`); } });
 T('lightning', 'Lightning', 'sky', 'lightning storm thunder bolt', 100, 200, (a, w, h) => { a.piece('bolt', poly([[w * 0.55, 4], [w * 0.1, h * 0.55], [w * 0.45, h * 0.55], [w * 0.3, h - 4], [w * 0.92, h * 0.4], [w * 0.55, h * 0.4], [w * 0.8, 4]])); });
-T('snowflake', 'Snowflake', 'sky', 'snow winter cold ice', 100, 100, (a, w, h) => { const c = w / 2; let d = ''; for (let i = 0; i < 6; i++) { const ang = (i / 6) * Math.PI * 2; const ex = c + Math.cos(ang) * 44; const ey = c + Math.sin(ang) * 44; d += `M${c} ${c}L${ex} ${ey}`; const mx = c + Math.cos(ang) * 28; const my = c + Math.sin(ang) * 28; d += `M${mx} ${my}L${mx + Math.cos(ang + 0.8) * 12} ${my + Math.sin(ang + 0.8) * 12}M${mx} ${my}L${mx + Math.cos(ang - 0.8) * 12} ${my + Math.sin(ang - 0.8) * 12}`; } a.piece('flake', ell(c, c, 10)); a.line(d, 1.1); });
+T('snowflake', 'Snowflake', 'sky', 'snow winter cold ice christmas jul', 100, 100, (a, w, h) => { const c = w / 2; let d = ''; for (let i = 0; i < 6; i++) { const ang = (i / 6) * Math.PI * 2; const ex = c + Math.cos(ang) * 44; const ey = c + Math.sin(ang) * 44; d += `M${c} ${c}L${ex} ${ey}`; const mx = c + Math.cos(ang) * 28; const my = c + Math.sin(ang) * 28; d += `M${mx} ${my}L${mx + Math.cos(ang + 0.8) * 12} ${my + Math.sin(ang + 0.8) * 12}M${mx} ${my}L${mx + Math.cos(ang - 0.8) * 12} ${my + Math.sin(ang - 0.8) * 12}`; } a.piece('flake', ell(c, c, 10)); a.line(d, 1.1); });
 T('birds', 'Birds flying', 'sky', 'bird birds sky flying', 200, 90, (a) => { a.line('M10 40q20 -24 40 0q20 -24 40 0M110 70q14 -18 28 0q14 -18 28 0M120 18q12 -14 24 0q12 -14 24 0', 1.1); });
 T('balloon-air', 'Hot air balloon', 'sky', 'balloon hot air fly sky', 200, 280, (a, w, h) => { a.piece('balloon', smooth([[w / 2, 6], [w - 10, 70], [w * 0.75, 170], [w * 0.6, 196], [w * 0.4, 196], [w * 0.25, 170], [10, 70]], true, 0.6)).line(`M${w / 2} 6Q${w * 0.3} 100 ${w * 0.4} 196M${w / 2} 6Q${w * 0.7} 100 ${w * 0.6} 196M${w / 2} 6V196`, 0.4); a.line(`M${w * 0.4} 196L${w * 0.42} 230M${w * 0.6} 196L${w * 0.58} 230`, 0.5); a.piece('basket', rr(w * 0.38, 228, w * 0.24, 46, 6)).line(`M${w * 0.38} 246h${w * 0.24}`, 0.4); });
 
@@ -182,7 +182,7 @@ T('camel', 'Camel', 'animals', 'camel desert agrabah aladdin', 300, 280, (a, w, 
 T('parrot', 'Parrot', 'animals', 'parrot bird jungle aladdin iago pirate', 120, 190, (a, w, h) => { a.piece('tail', poly([[50, 130], [40, 186], [60, 186], [70, 130]])); a.piece('body', smooth([[40, 140], [30, 90], [50, 40], [80, 30], [98, 54], [90, 110], [70, 144]], true, 0.6)).dot(ell(76, 50, 4)); a.piece('beak', `M94 46q22 4 16 30q-6 -14 -18 -14Z`); a.piece('wing', smooth([[44, 80], [70, 74], [76, 120], [52, 130]], true, 0.6)); a.line('M50 144l-6 20M66 144l4 20', 0.6); });
 T('penguin', 'Penguin', 'animals', 'penguin ice snow cold', 130, 180, (a, w, h) => { a.piece('back', ell(65, 96, 52, 76)); a.piece('belly', ell(68, 106, 36, 60)); a.dot(ell(52, 46, 4)).dot(ell(80, 46, 4)); a.piece('beak', poly([[58, 58], [74, 58], [66, 70]])); a.piece('feet', ell(46, 174, 16, 6)); a.piece('feet', ell(86, 174, 16, 6)); });
 T('butterfly', 'Butterfly', 'animals', 'butterfly insect garden flower', 160, 120, (a, w, h) => { a.piece('wings', smooth([[78, 60], [30, 10], [8, 40], [30, 66], [12, 100], [50, 106], [78, 70]], true, 0.6)).line(ell(36, 44, 10), 0.4); a.piece('wings', smooth([[82, 60], [130, 10], [152, 40], [130, 66], [148, 100], [110, 106], [82, 70]], true, 0.6)).line(ell(124, 44, 10), 0.4); a.piece('body', rr(74, 30, 12, 78, 6)); a.line('M78 32q-10 -20 -20 -24M82 32q10 -20 20 -24', 0.5); });
-T('owl', 'Owl', 'animals', 'owl night bird forest', 130, 160, (a, w, h) => { a.piece('body', smooth([[20, 40], [36, 10], [64, 26], [94, 10], [110, 40], [116, 110], [90, 150], [40, 150], [14, 110]], true, 0.5)); a.piece('face', ell(44, 58, 22)).dot(ell(44, 58, 7)); a.piece('face', ell(86, 58, 22)).dot(ell(86, 58, 7)); a.piece('beak', poly([[58, 76], [72, 76], [65, 92]])); a.line('M40 110q10 8 20 0M70 110q10 8 20 0M54 128q10 8 20 0', 0.4); });
+T('owl', 'Owl', 'animals', 'owl night bird forest wizard magic post ugle', 130, 160, (a, w, h) => { a.piece('body', smooth([[20, 40], [36, 10], [64, 26], [94, 10], [110, 40], [116, 110], [90, 150], [40, 150], [14, 110]], true, 0.5)); a.piece('face', ell(44, 58, 22)).dot(ell(44, 58, 7)); a.piece('face', ell(86, 58, 22)).dot(ell(86, 58, 7)); a.piece('beak', poly([[58, 76], [72, 76], [65, 92]])); a.line('M40 110q10 8 20 0M70 110q10 8 20 0M54 128q10 8 20 0', 0.4); });
 T('bear', 'Bear', 'animals', 'bear forest teddy brown', 220, 220, (a, w, h) => { a.piece('fur', smooth([[40, 216], [30, 130], [70, 86], [150, 86], [190, 130], [180, 216]], true, 0.6)); a.piece('fur', ell(110, 64, 52, 46)); a.piece('fur', ell(68, 26, 16)); a.piece('fur', ell(152, 26, 16)); a.piece('snout', ell(110, 80, 22, 16)).dot(ell(110, 72, 7, 5)); a.dot(ell(92, 56, 4)).dot(ell(128, 56, 4)); a.piece('belly', ell(110, 168, 40, 40)); });
 T('frog', 'Frog', 'animals', 'frog pond green jump', 140, 110, (a, w, h) => { a.piece('skin', smooth([[10, 100], [20, 60], [70, 44], [120, 60], [130, 100]], true, 0.6)); a.piece('skin', ell(46, 40, 20)).dot(ell(46, 40, 7)); a.piece('skin', ell(94, 40, 20)).dot(ell(94, 40, 7)); a.line('M44 78q26 16 52 0', 0.6); });
 T('octopus', 'Octopus', 'animals', 'octopus sea underwater ocean', 180, 170, (a, w, h) => { for (let i = 0; i < 6; i++) { const x = 30 + i * 24; a.piece('body', limb([[x + 10, 90], [x + (i % 2 ? 6 : -6), 130], [x + (i % 2 ? -8 : 8), 162]], [10, 8, 5])); } a.piece('body', smooth([[30, 100], [30, 40], [90, 6], [150, 40], [150, 100]], true, 0.6)).dot(ell(70, 60, 6)).dot(ell(110, 60, 6)).line('M78 82q12 10 24 0', 0.5); });
@@ -284,7 +284,7 @@ T('plant-pot', 'Plant', 'home', 'plant pot flower house', 140, 200, (a, w, h) =>
 T('teddy', 'Teddy bear', 'home', 'teddy bear toy gift shop present', 150, 170, (a, w, h) => { a.piece('fur', ell(w / 2, 116, 46, 50)); for (const x of [26, w - 26]) a.piece('fur', ell(x, 104, 16, 22)); for (const x of [44, w - 44]) a.piece('fur', ell(x, 158, 20, 12)); a.piece('fur', ell(w / 2, 52, 38, 36)); for (const x of [44, w - 44]) a.piece('fur', ell(x, 22, 13)); a.piece('belly', ell(w / 2, 120, 26, 30)); a.dot(ell(62, 46, 3.5)).dot(ell(88, 46, 3.5)).dot(ell(75, 60, 5, 4)); });
 T('lamp-magic', 'Magic lamp', 'home', 'lamp magic genie aladdin wish agrabah', 220, 130, (a, w, h) => { a.piece('lamp', `M20 50Q40 30 60 60Q100 110 150 80L210 40Q190 70 170 100Q130 126 80 120Q40 116 30 90Z`); a.piece('lamp', ell(110, 66, 30, 14)); a.piece('lid', `M90 56Q110 20 130 56Z`); a.piece('handle', `M30 90Q0 80 6 60Q12 46 30 60`); });
 T('trophy', 'Trophy cup', 'sports', 'trophy cup win champion football prize', 160, 200, (a, w, h) => { a.piece('cup', `M30 10H130V60Q130 120 80 124Q30 120 30 60Z`); a.piece('handles', `M30 30Q0 30 6 60Q14 84 36 84V72Q20 70 18 58Q18 44 30 44Z`); a.piece('handles', `M130 30Q160 30 154 60Q146 84 124 84V72Q140 70 142 58Q142 44 130 44Z`); a.piece('stem', rect(68, 124, 24, 34)); a.piece('base', rr(36, 156, 88, 36, 6)); });
-T('present', 'Present', 'food', 'present gift birthday party box', 150, 150, (a, w, h) => { a.piece('box', rect(14, 50, w - 28, h - 52)); a.piece('ribbon', rect(w / 2 - 12, 50, 24, h - 52)); a.piece('lid', rect(6, 36, w - 12, 26)); a.piece('ribbon', `M${w / 2} 36Q30 0 40 30Q50 40 ${w / 2} 36Q${w - 30} 0 ${w - 40} 30Q${w - 50} 40 ${w / 2} 36Z`); });
+T('present', 'Present', 'food', 'present gift birthday party box christmas jul gave', 150, 150, (a, w, h) => { a.piece('box', rect(14, 50, w - 28, h - 52)); a.piece('ribbon', rect(w / 2 - 12, 50, 24, h - 52)); a.piece('lid', rect(6, 36, w - 12, 26)); a.piece('ribbon', `M${w / 2} 36Q30 0 40 30Q50 40 ${w / 2} 36Q${w - 30} 0 ${w - 40} 30Q${w - 50} 40 ${w / 2} 36Z`); });
 
 // ── food and party ─────────────────────────────────────────────
 T('cake', 'Birthday cake', 'food', 'cake birthday party candles kake', 220, 200, (a, w, h) => { a.piece('plate', ell(w / 2, h - 12, w / 2 - 4, 12)); a.piece('cake', rect(20, 100, w - 40, h - 114)); a.piece('icing', `M20 100Q20 80 ${w / 2} 80Q${w - 20} 80 ${w - 20} 100Q${w - 40} 130 ${w - 60} 106Q${w / 2} 136 80 106Q50 130 20 100Z`); for (const x of [60, 110, 160]) { a.piece('candles', rect(x - 6, 40, 12, 46)); a.piece('flames', `M${x} 18Q${x + 12} 32 ${x} 40Q${x - 12} 32 ${x} 18Z`); } });
@@ -334,3 +334,124 @@ T('map', 'Treasure map', 'home', 'map treasure hunt pirate x', 220, 160, (a, w, 
 T('key', 'Key', 'home', 'key door lock treasure', 160, 80, (a, w, h) => { a.piece('key', `M10 40A30 30 0 1 0 70 40A30 30 0 1 0 10 40ZM70 34H150V46H136V60H120V46H70Z`).line(ell(40, 40, 12), 0.5); });
 T('magnifier', 'Magnifying glass', 'home', 'magnifying glass clue detective search', 160, 160, (a, w, h) => { a.piece('handle', limb([[100, 100], [150, 150]], [10, 10])); a.piece('frame', ell(64, 64, 56)); a.piece('glass', ell(64, 64, 42)); });
 T('planet', 'Planet', 'sky', 'planet space saturn ring star', 220, 160, (a, w, h) => { a.piece('ring', `M10 96Q${w / 2} 30 ${w - 10} 70Q${w / 2} 140 10 96Z`); a.piece('planet', ell(w / 2, 80, 56)).line(`M${w / 2 - 50} 64Q${w / 2} 74 ${w / 2 + 52} 62M${w / 2 - 54} 90Q${w / 2} 100 ${w / 2 + 54} 88`, 0.4); a.piece('ring', `M${w / 2 - 70} 92Q${w / 2} 122 ${w / 2 + 80} 76L${w / 2 + 90} 74Q${w / 2} 132 ${w / 2 - 80} 96Z`); });
+
+// ── Christmas ──────────────────────────────────────────────────
+T('xmas-tree', 'Christmas tree', 'christmas', 'christmas tree juletre jul fir decorations star baubles', 280, 420, (a, w, h) => {
+  a.piece('pot', poly([[w / 2 - 44, h - 70], [w / 2 + 44, h - 70], [w / 2 + 34, h - 2], [w / 2 - 34, h - 2]]));
+  a.piece('trunk', rect(w / 2 - 14, h - 90, 28, 24));
+  for (let i = 0; i < 4; i++) { const y0 = 46 + i * 70; const y1 = y0 + 120; const hw = w * (0.16 + i * 0.1); a.piece('leaves', `M${w / 2} ${y0}L${w / 2 + hw} ${y1}Q${w / 2 + hw * 0.4} ${y1 - 12} ${w / 2} ${y1 - 4}Q${w / 2 - hw * 0.4} ${y1 - 12} ${w / 2 - hw} ${y1}Z`); }
+  a.piece('lights', `M${w * 0.32} 150Q${w / 2} 175 ${w * 0.66} 140L${w * 0.68} 146Q${w / 2} 184 ${w * 0.3} 157ZM${w * 0.22} 238Q${w / 2} 268 ${w * 0.76} 226L${w * 0.78} 232Q${w / 2} 276 ${w * 0.2} 245Z`);
+  [[0.4, 130], [0.6, 170], [0.3, 210], [0.7, 250], [0.45, 280], [0.25, 300], [0.8, 310], [0.58, 230]].forEach(([x, y], i) => a.piece(`baubles${i % 3 + 1}`, ell(w * x, y, 13)));
+  const st = []; for (let i = 0; i < 10; i++) { const ang = -Math.PI / 2 + (i / 10) * Math.PI * 2; const r = i % 2 ? 13 : 30; st.push([w / 2 + Math.cos(ang) * r, 36 + Math.sin(ang) * r]); } a.piece('star', poly(st));
+});
+T('snowman', 'Snowman', 'christmas', 'snowman snømann snow winter christmas jul', 200, 300, (a, w, h) => {
+  a.piece('snow', ell(w / 2, h - 70, 72, 66)); a.piece('snow', ell(w / 2, h - 170, 54, 50)).dot(ell(w / 2, h - 185, 5)).dot(ell(w / 2, h - 160, 5));
+  a.piece('scarf', `M${w / 2 - 50} ${h - 215}Q${w / 2} ${h - 200} ${w / 2 + 50} ${h - 215}L${w / 2 + 48} ${h - 198}Q${w / 2} ${h - 184} ${w / 2 - 48} ${h - 198}Z`); a.piece('scarf', rect(w / 2 + 18, h - 205, 18, 52));
+  a.piece('snow', ell(w / 2, h - 248, 40, 38)).dot(ell(w / 2 - 13, h - 256, 4.5)).dot(ell(w / 2 + 13, h - 256, 4.5)).line(`M${w / 2 - 14} ${h - 236}q14 10 28 0`, 0.5);
+  a.piece('nose', poly([[w / 2, h - 250], [w / 2 + 34, h - 244], [w / 2, h - 240]]));
+  a.piece('hat', rect(w / 2 - 28, h - 320 + 20, 56, 26)); a.piece('hat', rect(w / 2 - 42, h - 280, 84, 10));
+  a.line(`M${w / 2 - 54} ${h - 170}L${w / 2 - 96} ${h - 206}M${w / 2 - 80} ${h - 192}l-8 -18M${w / 2 + 54} ${h - 170}L${w / 2 + 96} ${h - 206}M${w / 2 + 80} ${h - 192}l10 -16`, 1);
+});
+T('reindeer', 'Reindeer', 'christmas', 'reindeer reinsdyr rudolph santa sleigh christmas jul', 280, 280, (a, w, h) => {
+  const by = 160; for (const x of [70, 96]) a.piece('fur', rr(x - 10, by + 20, 20, h - by - 22, 10));
+  a.piece('fur', smooth([[50, by + 10], [70, by - 24], [180, by - 26], [208, by], [200, by + 34], [70, by + 36]], true, 0.6)); a.line('M48 150q-16 -6 -14 -20', 0.8);
+  for (const x of [168, 190]) a.piece('fur', rr(x - 10, by + 20, 20, h - by - 22, 10));
+  a.piece('fur', smooth([[190, by - 10], [210, 70], [238, 58], [266, 80], [262, 98], [232, 100], [214, by]], true, 0.5)).dot(ell(236, 76, 4));
+  a.piece('nose', ell(266, 92, 9));
+  a.piece('antlers', `M222 62L214 30L204 14L212 12L220 26L222 8L230 8L228 30L236 18L242 22L232 40L234 62Z`); a.piece('antlers', `M244 64L252 34L262 22L268 28L258 40L270 34L272 42L258 50L252 68Z`);
+  a.piece('collar', `M196 104Q214 116 236 108L238 120Q214 130 194 116Z`).dot(ell(214, 126, 5));
+});
+T('sleigh', 'Santa\'s sleigh', 'christmas', 'sleigh santa presents christmas jul slede', 380, 220, (a, w, h) => {
+  a.line(`M20 ${h - 14}H${w - 40}Q${w - 6} ${h - 14} ${w - 10} ${h - 50}`, 1.4); a.line(`M80 ${h - 50}V${h - 14}M${w - 110} ${h - 50}V${h - 14}`, 1);
+  a.piece('sacks', blob(130, 70, 70, 50, 7, 0.15, 3)); a.piece('present', rect(60, 70, 60, 50)); a.piece('ribbon', rect(84, 70, 12, 50));
+  a.piece('sleigh', `M30 ${h - 50}Q10 ${h - 140} 50 ${h - 150}L60 ${h - 110}H${w - 120}Q${w - 60} ${h - 110} ${w - 50} ${h - 170}Q${w - 20} ${h - 150} ${w - 40} ${h - 80}Q${w - 60} ${h - 50} ${w - 110} ${h - 50}Z`).line(`M70 ${h - 90}H${w - 90}`, 0.5);
+});
+T('present-pile', 'Pile of presents', 'christmas', 'presents gifts julegaver christmas jul birthday', 280, 200, (a, w, h) => {
+  for (const [x, y, ww, hh, i] of [[20, 70, 110, 128, 1], [120, 110, 90, 88, 2], [180, 40, 90, 158, 3]]) { a.piece(`box${i}`, rect(x, y, ww, hh)); a.piece('ribbon', rect(x + ww / 2 - 8, y, 16, hh)); a.piece('ribbon', rect(x, y + hh * 0.35, ww, 14)); a.piece('ribbon', `M${x + ww / 2} ${y}Q${x + ww / 2 - 30} ${y - 26} ${x + ww / 2 - 20} ${y - 2}ZM${x + ww / 2} ${y}Q${x + ww / 2 + 30} ${y - 26} ${x + ww / 2 + 20} ${y - 2}Z`); }
+});
+T('stocking', 'Stocking', 'christmas', 'stocking sock christmas jul fireplace', 120, 180, (a, w, h) => { a.piece('sock', `M24 30H86V110Q86 120 96 128Q112 142 104 160Q94 176 70 168L30 150Q14 140 24 120Z`); a.piece('trim', rr(16, 8, 80, 30, 8)); a.line('M30 110q20 6 40 0', 0.4); });
+T('candy-cane', 'Candy cane', 'christmas', 'candy cane sweet christmas jul', 90, 200, (a, w, h) => { a.piece('cane', `M30 ${h - 4}V60Q30 14 60 14Q86 14 86 46V58H70V46Q70 30 60 30Q46 30 46 60V${h - 4}Z`); for (let y = 70; y < h; y += 26) a.line(`M30 ${y}L46 ${y - 14}`, 0.8); a.line('M36 26l12 10M60 16v16M78 22l-8 12', 0.8); });
+T('gingerbread', 'Gingerbread man', 'christmas', 'gingerbread pepperkake biscuit cookie christmas jul', 140, 170, (a, w, h) => { a.piece('ginger', `M70 6A26 26 0 0 1 92 46L128 58Q138 72 124 80L96 76L106 150Q104 166 88 162L70 120L52 162Q36 166 34 150L44 76L16 80Q2 72 12 58L48 46A26 26 0 0 1 70 6Z`).dot(ell(60, 28, 3.5)).dot(ell(80, 28, 3.5)).line('M58 42q12 8 24 0M28 66q6 6 12 0M100 66q6 6 12 0M60 132q-4 6 -10 8M80 132q4 6 10 8', 0.6); a.piece('buttons', ell(70, 72, 7)); a.piece('buttons', ell(70, 96, 7)); });
+T('wreath', 'Wreath', 'christmas', 'wreath door christmas jul krans', 180, 190, (a, w, h) => { const c = [w / 2, 96]; a.piece('leaves', blob(c[0], c[1], 84, 84, 14, 0.12, 4) + `M${c[0] - 42} ${c[1]}A42 42 0 1 1 ${c[0] + 42} ${c[1]}A42 42 0 1 1 ${c[0] - 42} ${c[1]}Z`); for (const [x, y] of [[-50, -40], [40, -56], [60, 30], [-30, 60], [-66, 10]]) a.piece('berries', ell(c[0] + x, c[1] + y, 8)); a.piece('bow', `M${c[0]} ${c[1] + 80}L${c[0] - 36} ${c[1] + 62}L${c[0] - 32} ${c[1] + 98}ZM${c[0]} ${c[1] + 80}L${c[0] + 36} ${c[1] + 62}L${c[0] + 32} ${c[1] + 98}Z`); });
+T('bauble', 'Bauble', 'christmas', 'bauble ornament decoration christmas jul julekule', 110, 140, (a, w, h) => { a.line('M55 2V24', 0.8); a.piece('cap', rect(42, 22, 26, 18)); a.piece('ball', ell(55, 88, 48)).line('M10 80Q55 100 100 80M12 104Q55 122 98 104', 0.5); });
+T('bells', 'Bells', 'christmas', 'bells jingle christmas jul bjeller', 170, 160, (a, w, h) => { for (const [x, r] of [[56, -12], [114, 12]]) { a.piece('bell', `M${x - 34} ${h - 30}Q${x - 30} ${h - 110} ${x} ${h - 116}Q${x + 30} ${h - 110} ${x + 34} ${h - 30}Z`).line(`M${x - 34} ${h - 40}H${x + 34}`, 0.4); a.piece('clapper', ell(x, h - 22, 10)); void r; } a.piece('bow', `M85 36L50 14L54 52ZM85 36L120 14L116 52Z`); a.piece('bow', ell(85, 36, 10)); });
+T('xmas-lights', 'Christmas lights', 'christmas', 'lights fairy lights decoration christmas jul lys', 400, 110, (a, w, h) => { a.line(`M0 20Q${w / 4} 70 ${w / 2} 20Q${w * 0.75} 70 ${w} 20`, 0.9); for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9; const x = t * w; const y = 20 + Math.sin(t * Math.PI * 2 - Math.PI / 2) * -25 + 25 - 5; a.piece(`bulb${i % 4 + 1}`, `M${x - 9} ${y + 6}Q${x - 12} ${y + 34} ${x} ${y + 40}Q${x + 12} ${y + 34} ${x + 9} ${y + 6}Z`); } });
+T('fireplace', 'Fireplace', 'christmas', 'fireplace fire stockings chimney christmas jul peis', 360, 300, (a, w, h) => { const br = a.piece('bricks', rect(20, 40, w - 40, h - 42)); for (let y = 60; y < h; y += 26) br.line(`M20 ${y}H${w - 20}`, 0.3); a.piece('mantle', rect(0, 26, w, 26)); a.piece('fire', rr(w / 2 - 90, h - 150, 180, 148, 12)); a.piece('flames', `M${w / 2 - 50} ${h - 6}Q${w / 2 - 60} ${h - 70} ${w / 2 - 20} ${h - 110}Q${w / 2 - 20} ${h - 70} ${w / 2} ${h - 60}Q${w / 2 + 10} ${h - 120} ${w / 2 + 40} ${h - 90}Q${w / 2 + 60} ${h - 50} ${w / 2 + 50} ${h - 6}Z`); a.piece('logs', rr(w / 2 - 70, h - 22, 140, 18, 9)); for (const x of [60, w - 100]) { a.piece('sock', `M${x} 52H${x + 36}V96Q${x + 40} 104 ${x + 48} 108Q${x + 56} 122 ${x + 44} 128L${x + 12} 120Q${x} 112 ${x} 98Z`); } });
+T('holly', 'Holly', 'christmas', 'holly leaves berries christmas jul kristtorn', 160, 110, (a, w, h) => { const leaf = (cx, cy, ang) => { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; const r = i % 2 ? 26 : 16; pts.push([t * 70, (i % 2 ? -1 : 1) * (r * Math.sin(t * Math.PI))]); } const tr = (p) => [cx + p[0] * Math.cos(ang) - p[1] * Math.sin(ang), cy + p[0] * Math.sin(ang) + p[1] * Math.cos(ang)]; return poly([...pts.map(tr), ...pts.slice(1, -1).reverse().map((p) => tr([p[0], -p[1] * 0.6]))]); }; a.piece('leaves', leaf(80, 66, Math.PI + 0.3)); a.piece('leaves', leaf(80, 66, -0.3)); for (const [x, y] of [[72, 58], [88, 58], [80, 72]]) a.piece('berries', ell(x, y, 10)); });
+T('cookies-milk', 'Milk and cookies', 'christmas', 'milk cookies santa snack christmas jul', 200, 150, (a, w, h) => { a.piece('plate', ell(120, h - 16, 74, 14)); for (const [x, y] of [[96, h - 30], [140, h - 34], [118, h - 44]]) a.piece('cookies', ell(x, y, 24, 10)).dot(ell(x - 6, y - 2, 2.5)).dot(ell(x + 6, y + 1, 2.5)); a.piece('glass', poly([[16, 20], [64, 20], [58, h - 6], [22, h - 6]])); a.piece('milk', poly([[19, 50], [61, 50], [58, h - 6], [22, h - 6]])); });
+
+// ── magic school (wizard look-alike things; no film characters) ──
+const starPts = (cx, cy, R, r, n = 5) => { const p = []; for (let i = 0; i < n * 2; i++) { const g = -Math.PI / 2 + (i / (n * 2)) * Math.PI * 2; const k = i % 2 ? r : R; p.push([cx + Math.cos(g) * k, cy + Math.sin(g) * k]); } return poly(p); };
+T('wand', 'Magic wand', 'magic', 'wand magic wizard witch spell tryllestav', 200, 80, (a) => {
+  a.piece('wand', poly([[22, 54], [30, 64], [158, 24], [152, 14]])); a.piece('handle', poly([[8, 50], [24, 72], [70, 56], [58, 38]])).line('M30 46l12 16M44 42l10 14', 0.5);
+  a.piece('sparkle', starPts(176, 16, 15, 6)); a.line('M184 40l8 6M160 4l-4 -2M196 22h4', 0.6);
+});
+T('broom', 'Broomstick', 'magic', 'broom broomstick fly flying witch wizard magic match kost', 320, 130, (a) => {
+  a.piece('stick', poly([[8, 28], [214, 66], [212, 78], [6, 40]])); a.piece('bristles', poly([[204, 58], [300, 22], [316, 70], [304, 122], [204, 86]])).line('M214 66L306 40M214 72L312 70M214 78L306 102', 0.45);
+  a.piece('band', poly([[194, 56], [212, 60], [210, 88], [192, 84]]));
+});
+T('cauldron', 'Cauldron', 'magic', 'cauldron pot potion witch wizard magic brew bubble', 220, 210, (a, w, h) => {
+  a.piece('pot', `M${w / 2 - 96} ${h - 140}Q${w / 2 - 116} ${h - 8} ${w / 2} ${h - 12}Q${w / 2 + 116} ${h - 8} ${w / 2 + 96} ${h - 140}Z`).line(`M${w / 2 - 70} ${h - 40}q20 10 40 6`, 0.4);
+  a.piece('rim', rr(w / 2 - 106, h - 162, 212, 22, 11)); a.piece('potion', ell(w / 2, h - 151, 90, 8));
+  for (const [x, y, r] of [[-30, -182, 13], [18, -196, 9], [8, -172, 7], [44, -178, 6]]) a.piece('bubbles', ell(w / 2 + x, h + y, r));
+});
+T('potions', 'Potions', 'magic', 'potion potions bottle magic wizard witch flask', 200, 170, (a) => {
+  a.piece('glass', rect(30, 40, 24, 32)); a.piece('glass', ell(42, 122, 40)); a.piece('potion1', `M6 124A36 36 0 0 0 78 124Z`); a.piece('cork', rr(32, 24, 20, 18, 4));
+  a.piece('glass', rr(92, 34, 30, 132, 8)); a.piece('potion2', rr(96, 84, 22, 78, 6)); a.piece('cork', rr(97, 18, 20, 18, 4));
+  a.piece('glass', rect(152, 54, 24, 22)); a.piece('glass', rr(136, 72, 56, 94, 8)); a.piece('potion3', rr(141, 104, 46, 58, 6)); a.piece('cork', rr(154, 40, 20, 16, 4)); a.piece('label', rr(146, 80, 36, 18, 3));
+});
+T('spellbook', 'Spell book', 'magic', 'spell book spells magic wizard witch old book', 200, 160, (a) => {
+  a.piece('pages', rr(26, 16, 164, 128, 8)).line('M40 140H184M40 134H184', 0.35); a.piece('cover', rr(12, 10, 160, 132, 10)).line('M30 10V142', 0.6);
+  a.piece('gem', starPts(100, 72, 30, 13)); a.piece('clasp', rr(160, 60, 30, 26, 5));
+});
+T('wizard-hat', 'Wizard hat', 'magic', 'wizard hat witch hat pointy magic sorting hat', 220, 220, (a, w, h) => {
+  a.piece('brim', ell(w / 2, h - 36, 104, 28)); a.piece('hat', `M${w / 2 - 66} ${h - 46}Q${w / 2 - 20} ${h - 120} ${w / 2 + 6} ${h - 200}Q${w / 2 + 40} ${h - 214} ${w / 2 + 58} ${h - 190}Q${w / 2 + 24} ${h - 180} ${w / 2 + 30} ${h - 120}Q${w / 2 + 40} ${h - 80} ${w / 2 + 66} ${h - 46}Z`);
+  a.piece('band', `M${w / 2 - 66} ${h - 46}Q${w / 2} ${h - 34} ${w / 2 + 66} ${h - 46}L${w / 2 + 58} ${h - 70}Q${w / 2} ${h - 58} ${w / 2 - 58} ${h - 70}Z`);
+  a.piece('stars', starPts(w / 2 - 6, h - 110, 13, 6)); a.piece('stars', starPts(w / 2 + 18, h - 150, 9, 4));
+});
+T('magic-castle', 'Wizard castle', 'magic', 'castle wizard school magic towers hogwarts slott', 440, 440, (a, w, h) => {
+  const towers = [[30, 56, 210], [104, 50, 150], [176, 78, 110], [276, 52, 160], [350, 62, 220]];
+  for (const [x, tw, top] of towers) {
+    a.piece('walls', rect(x, top, tw, h - top - 4)); a.piece('roofs', poly([[x - 10, top + 2], [x + tw / 2, top - tw * 1.25], [x + tw + 10, top + 2]]));
+    for (let y = top + 26; y < h - 210; y += 60) a.piece('windows', `M${x + tw / 2 - 9} ${y + 28}V${y + 8}A9 9 0 0 1 ${x + tw / 2 + 9} ${y + 8}V${y + 28}Z`);
+  }
+  a.piece('walls', rect(14, h - 190, w - 28, 186)).line(Array.from({ length: 12 }, (_, i) => `M${14 + i * (w - 28) / 12} ${h - 190}v-14h${(w - 28) / 24}v14`).join(''), 0.5);
+  a.piece('door', `M${w / 2 - 34} ${h - 4}V${h - 70}A34 34 0 0 1 ${w / 2 + 34} ${h - 70}V${h - 4}Z`);
+  for (const x of [70, 150, 290, 370]) a.piece('windows', `M${x - 11} ${h - 100}V${h - 130}A11 11 0 0 1 ${x + 11} ${h - 130}V${h - 100}Z`);
+});
+T('steam-train', 'Steam express', 'vehicles', 'steam train express wizard school magic railway tog red engine', 460, 230, (a) => {
+  a.piece('smoke', blob(150, 30, 46, 26, 8, 0.2, 3)); a.piece('smoke', blob(80, 20, 34, 18, 8, 0.2, 5));
+  a.piece('chimney', poly([[146, 100], [184, 100], [194, 52], [136, 52]])); a.piece('engine', rr(96, 96, 220, 86, 34)).line('M150 98v82M210 98v82', 0.4);
+  a.piece('engine', poly([[100, 150], [100, 186], [58, 196]])); a.piece('lamp', ell(110, 120, 12));
+  a.piece('roof', rr(290, 36, 134, 18, 6)); a.piece('cab', rect(300, 52, 114, 132)); a.piece('window', rr(320, 70, 72, 52, 6));
+  a.piece('frame', rect(70, 180, 360, 14)); a.piece('dome', `M220 98A22 22 0 0 1 264 98Z`);
+  for (const [x, r] of [[150, 30], [232, 30], [334, 24], [392, 24]]) a.piece('wheels', ell(x, 196, r)).dot(ell(x, 196, 5)).line(`M${x - r * 0.7} 196H${x + r * 0.7}`, 0.4);
+});
+T('owl-letter', 'Owl post letter', 'magic', 'letter envelope post mail owl wizard school brev', 190, 130, (a) => {
+  a.piece('envelope', rect(8, 18, 174, 104)).line('M8 122L80 70M182 122L110 70', 0.4); a.piece('flap', poly([[8, 18], [182, 18], [95, 80]])); a.piece('seal', ell(95, 80, 16)).line('M88 74l14 12M102 74l-14 12', 0.4);
+});
+T('candles', 'Floating candles', 'magic', 'candles candle floating magic wizard hall light', 230, 170, (a) => {
+  for (const [x, y, hh] of [[34, 80, 80], [112, 44, 96], [190, 94, 66]]) { a.piece('candles', rr(x - 14, y, 28, hh, 4)).line(`M${x - 6} ${y + 2}q2 10 -2 16`, 0.4); a.piece('flames', `M${x} ${y - 4}Q${x - 10} ${y - 14} ${x} ${y - 34}Q${x + 10} ${y - 14} ${x} ${y - 4}Z`); }
+});
+T('crystal-ball', 'Crystal ball', 'magic', 'crystal ball magic fortune wizard witch', 160, 190, (a, w, h) => {
+  a.piece('stand', poly([[w / 2 - 54, h - 4], [w / 2 + 54, h - 4], [w / 2 + 36, h - 46], [w / 2 - 36, h - 46]])); a.piece('ball', ell(w / 2, h - 106, 66)).line(`M${w / 2 - 40} ${h - 130}Q${w / 2 - 34} ${h - 150} ${w / 2 - 14} ${h - 156}`, 0.6);
+  a.piece('stars', starPts(w / 2 + 14, h - 96, 12, 5));
+});
+T('dragon', 'Dragon', 'magic', 'dragon fire wings magic castle drage', 380, 290, (a) => {
+  a.piece('wings', poly([[140, 170], [92, 40], [160, 92], [200, 30], [236, 168]])).line('M140 168L160 92M190 168L200 30', 0.4);
+  a.piece('body', `M96 214Q40 226 18 188L6 196Q24 252 104 246Z`); a.piece('spikes', poly([[10, 192], [2, 170], [26, 184]]));
+  a.piece('body', poly([[214, 186], [252, 194], [306, 104], [274, 90]]));
+  a.piece('body', ell(168, 206, 94, 56)); a.piece('belly', ell(178, 222, 62, 30)).line('M130 214h96M136 228h84', 0.3);
+  for (const [x, y] of [[104, 166], [136, 152], [172, 148], [208, 154]]) a.piece('spikes', poly([[x - 12, y + 8], [x, y - 16], [x + 12, y + 8]]));
+  a.piece('body', rr(112, 236, 36, 50, 12)); a.piece('body', rr(206, 236, 36, 50, 12));
+  a.piece('horns', poly([[286, 54], [278, 22], [298, 50]])); a.piece('horns', poly([[314, 50], [322, 20], [328, 54]]));
+  a.piece('head', ell(306, 80, 44, 32)).dot(ell(306, 68, 5)); a.piece('head', ell(346, 94, 28, 20)).dot(ell(358, 88, 3)).line('M328 106q16 6 34 -2', 0.5);
+});
+T('winged-ball', 'Golden wing ball', 'magic', 'golden ball wings flying match catch magic snitch wizard', 220, 110, (a) => {
+  a.piece('wings', `M86 52Q40 6 6 22Q30 38 22 50Q44 48 86 62Z`).line('M80 54Q46 30 16 26M80 58Q50 44 26 46', 0.35);
+  a.piece('wings', `M134 52Q180 6 214 22Q190 38 198 50Q176 48 134 62Z`).line('M140 54Q174 30 204 26M140 58Q170 44 194 46', 0.35);
+  a.piece('ball', ell(110, 60, 28)).line('M84 54Q110 66 136 54M110 32V88', 0.45);
+});
+T('trunk', 'School trunk', 'magic', 'trunk suitcase case school travel wizard koffert', 230, 160, (a) => {
+  a.piece('trunk', rr(10, 40, 210, 114, 10)).line('M10 70H220', 0.6); a.piece('straps', rect(52, 40, 18, 114)); a.piece('straps', rect(160, 40, 18, 114)); a.piece('clasp', rr(102, 58, 26, 26, 4)); a.piece('handle', `M95 40V24Q115 10 135 24V40H127V28Q115 20 103 28V40Z`);
+});

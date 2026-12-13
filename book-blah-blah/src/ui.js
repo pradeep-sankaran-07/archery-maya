@@ -72,7 +72,7 @@ export function showTop({ title = '', back = true, extra = '' } = {}) {
   $('tb-sound').onclick = () => { const s = settings(); s.voice = !s.voice; s.sound = s.voice ? true : s.sound; if (!s.voice) hush(); saveState(); sfx('tap'); $('tb-sound').innerHTML = s.voice ? IC.sound : IC.mute; toast(s.voice ? 'Voice on' : 'Voice off'); };
 }
 export function hideTop() { $('top').classList.add('hidden'); }
-export function bumpStars() { const m = $('tb-stars'); if (!m) return; m.querySelector('b').textContent = state().stars; m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+export function bumpStars() { document.querySelectorAll('.pill.stars').forEach((m) => { m.querySelector('b').textContent = state().stars; m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }); }
 
 // ── subtitle bar ──────────────────────────────────────────────
 let lastSaid = ''; let lastWho = null;
@@ -87,6 +87,7 @@ export function say(text, { who = null, voice = true, quiet = false } = {}) {
   $('cap-again').onclick = () => speak(lastSaid, { force: true, who: lastWho });
   const hb = $('cap-help'); if (hb) hb.onclick = () => { sfx('tap'); onHelp && onHelp(); };
   c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  document.documentElement.style.setProperty('--cap-h', `${c.offsetHeight}px`);
   if (voice && !quiet) speak(text, { who });
 }
 export function hideCaption() { $('caption').classList.add('hidden'); hush(); }

@@ -126,4 +126,18 @@ export function listen() {
     } catch { res(''); }
   });
 }
+/** Speech to text with the words shown as they come. Returns { done: Promise<string>, stop() } or null. */
+export function listenLive(onText) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  let r = null;
+  const done = new Promise((res) => {
+    try {
+      r = new SR(); r.lang = 'en-GB'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; let text = '';
+      r.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; text = t; onText(t); };
+      r.onend = () => res(text.trim()); r.onerror = () => res(text.trim());
+      r.start(); setTimeout(() => { try { r.stop(); } catch { /* ignore */ } }, 12000);
+    } catch { res(''); }
+  });
+  return { done, stop() { try { r && r.stop(); } catch { /* ignore */ } } };
+}
 export const canListen = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);

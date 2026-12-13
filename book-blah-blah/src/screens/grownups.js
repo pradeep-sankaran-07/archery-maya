@@ -4,6 +4,7 @@ import { app } from '../app.js';
 import { state, saveState, allBooks, getPage, deleteBook, store, saveBook, savePage, uid, getAudio, flush } from '../db.js';
 import { el, esc, IC, say, modal, toast, showTop, setHelp, holdButton } from '../ui.js';
 import { sfx, hush } from '../audio.js';
+import { exportPDF } from './bookpdf.js';
 
 app.register('grownups', () => {
   const S = state(); showTop({ title: 'Grown-up corner' }); setHelp(null); hush();
@@ -11,12 +12,13 @@ app.register('grownups', () => {
   async function render() {
     const books = await allBooks();
     p.innerHTML = `<h1>Grown-up corner</h1>
-      <div class="gu-card"><h3>Books (${books.length})</h3><div class="gu-books">${books.map((b) => `<div class="gu-book"><b>${esc(b.title)}</b><small>${b.kind === 'comic' ? 'Comic' : 'Drawing'} · ${b.pages.length} pages${b.published ? ' · published' : ''}</small><button class="btn small" data-exp="${b.id}">${IC.share}<span>Move to another device</span></button><button class="btn small danger" data-del="${b.id}">${IC.bin}<span>Hold to delete</span></button></div>`).join('') || '<p class="hint">No books yet.</p>'}</div></div>
+      <div class="gu-card"><h3>Books (${books.length})</h3><div class="gu-books">${books.map((b) => `<div class="gu-book"><b>${esc(b.title)}</b><small>${b.kind === 'comic' ? 'Comic' : 'Drawing'} · ${b.pages.length} pages${b.published ? ' · published' : ''}</small><button class="btn small" data-pdf="${b.id}">${IC.print}<span>PDF</span></button><button class="btn small" data-exp="${b.id}">${IC.share}<span>Move to another device</span></button><button class="btn small danger" data-del="${b.id}">${IC.bin}<span>Hold to delete</span></button></div>`).join('') || '<p class="hint">No books yet.</p>'}</div></div>
       <div class="gu-card"><h3>Back up</h3><p class="hint">Books are saved in this browser only. A backup file keeps them safe, and lets you move them to another phone, tablet or computer.</p><div class="row gap wrap"><button class="btn" id="gu-backup">${IC.share}<span>Back up all books</span></button><label class="btn" for="gu-file">${IC.book}<span>Open a backup or book file</span></label><input type="file" id="gu-file" accept=".json,.book,application/json" hidden></div></div>
       <div class="gu-card"><h3>Sound</h3><div class="row gap"><button class="btn ${S.settings.voice ? 'on' : ''}" id="gu-voice">Voice ${S.settings.voice ? 'on' : 'off'}</button><button class="btn ${S.settings.sound ? 'on' : ''}" id="gu-sound">Sounds ${S.settings.sound ? 'on' : 'off'}</button></div></div>
       <div class="gu-card"><h3>iPhone and iPad</h3><p class="hint">Safari may clear a website's data after a week without a visit. Add the game to the Home Screen (Share, then Add to Home Screen) and play from there. Books made in Safari are not visible in the Home Screen app: move them with a book file.</p></div>
       <div class="gu-card"><h3>Who is playing</h3><button class="btn" id="gu-who">Change the author</button></div>`;
     p.querySelectorAll('[data-del]').forEach((b) => holdButton(b, 1500, async () => { const bk = books.find((x) => x.id === b.dataset.del); await deleteBook(bk); sfx('whoosh'); toast(`Deleted ${bk.title}`); render(); }));
+    p.querySelectorAll('[data-pdf]').forEach((b) => { b.onclick = () => exportPDF(books.find((x) => x.id === b.dataset.pdf)); });
     p.querySelectorAll('[data-exp]').forEach((b) => { b.onclick = async () => { const bk = books.find((x) => x.id === b.dataset.exp); await exportBooks([bk], `${bk.title}.book.json`); }; });
     p.querySelector('#gu-backup').onclick = () => exportBooks(books, `book-blah-blah-backup-${new Date().toISOString().slice(0, 10)}.json`);
     p.querySelector('#gu-file').onchange = (e) => importFile(e.target.files[0]);
