@@ -434,3 +434,11 @@ body.ed-wide .ed-side { padding-bottom: var(--cap-h); }
 /* Talk: easy to find */
 .speakers.big { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 6px 0 12px; } .speakers.big .speaker img { width: 84px; height: 84px; }
 .tool.talkhint { animation: hot 1.4s infinite; }
+
+/* English / Norsk switch */
+.langsw { display: inline-flex; background: rgba(0,0,0,.25); border-radius: 999px; padding: 3px; gap: 2px; flex: none; }
+.langsw button { min-height: 44px; padding: 4px 12px; border-radius: 999px; color: #fff; font: 700 15px var(--font); opacity: .75; white-space: nowrap; }
+.langsw button.on { background: #fff; color: var(--ink); opacity: 1; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.screen.dim > .langsw { position: absolute; top: calc(10px + var(--sat, 0px)); right: 12px; z-index: 2; }
+.desk-btns { align-items: center; }
+@media (max-width: 600px) { .langsw button { padding: 4px 8px; font-size: 13px; min-height: 44px; } }

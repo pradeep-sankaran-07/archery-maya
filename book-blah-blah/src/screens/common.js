@@ -4,7 +4,9 @@ import { sfx } from '../audio.js';
 import { STICKERS } from '../data/rewards.js';
 import { personArt, personById } from '../art/people.js';
 import { thumbURL } from '../art/lineart.js';
-import { state } from '../db.js';
+import { state, saveState } from '../db.js';
+import { app } from '../app.js';
+import { isNb, setLang } from '../i18n/index.js';
 
 export function showStickers(ids) {
   return ids.reduce((p, id) => p.then(() => new Promise((res) => {
@@ -32,3 +34,15 @@ import { allPeople } from '../art/people.js';
 function require_group(g) { return allPeople().filter((p) => p.group === g); }
 export function authorName() { const me = state().me; return me ? personById(me).name : 'me'; }
 export { el };
+
+/** English / Norsk: a small switch on the first page. Books keep their own language. */
+export function langSwitch() {
+  const nb = isNb();
+  return `<div class="langsw" data-notr role="group" aria-label="Language"><button class="${nb ? '' : 'on'}" data-lang="en">🇬🇧 English</button><button class="${nb ? 'on' : ''}" data-lang="nb">🇳🇴 Norsk</button></div>`;
+}
+export function wireLangSwitch(root) {
+  root.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => {
+    const S = state(); const l = b.dataset.lang; if ((S.settings.lang || 'en') === l) return;
+    S.settings.lang = l; saveState(); setLang(l); sfx('pick'); app.go(app.name, app.params);
+  }; });
+}

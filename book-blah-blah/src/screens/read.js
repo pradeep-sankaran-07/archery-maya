@@ -9,6 +9,7 @@ import { personById } from '../art/people.js';
 import { award, grant, checkTrophies } from '../data/rewards.js';
 import { showStickers } from './common.js';
 import { exportPDF } from './bookpdf.js';
+import { tr } from '../i18n/index.js';
 
 app.register('read', (params) => {
   const S = state(); const book = bookById(params.bookId); if (!book) { app.go('desk'); return {}; }
@@ -61,8 +62,8 @@ app.register('read', (params) => {
     reading = true; stop = false; root.classList.add('reading'); root.querySelector('#r-read span').textContent = 'Stop';
     for (let i = at; i < pages.length && !stop; i++) {
       if (i !== at) show(i, 1); const pg = pages[i]; await wait(500);
-      if (pg.layout === 'cover') await speak(`${book.title}. By ${book.authorName}.`, { force: true });
-      else if (pg.layout === 'end') await speak('The end!', { force: true });
+      if (pg.layout === 'cover') await speak(tr(`${book.title}. By ${book.authorName}.`), { force: true });
+      else if (pg.layout === 'end') await speak(tr('The end!'), { force: true });
       else {
         if (pg.narration && pg.narration.text && !stop) await speak(pg.narration.text, { force: true });
         const bubbles = pg.objects.filter((o) => o.t === 'bubble').sort((a, b) => a.panel - b.panel || a.y - b.y || a.x - b.x);

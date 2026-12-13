@@ -2,6 +2,7 @@
 // browser's own voice; nothing waits for speech to finish. Maya's own
 // recordings are played back with an <audio> element.
 import { settings } from './db.js';
+import { isNb } from './i18n/index.js';
 
 let ctx = null; let master = null; let noiseBuf = null;
 export function unlockAudio() {
@@ -52,19 +53,21 @@ export const SFX = {
 export function sfx(name, ...a) { if (SFX[name]) SFX[name](...a); }
 
 // ── voice ─────────────────────────────────────────────────────
-let voices = [];
-function loadVoices() { if ('speechSynthesis' in window) voices = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang)); }
+let voices = []; let voicesLang = '';
+const langRe = () => (isNb() ? /^(nb|no|nn)\b/i : /^en/i);
+function loadVoices() { if ('speechSynthesis' in window) { voices = speechSynthesis.getVoices().filter((v) => langRe().test(v.lang)); voicesLang = isNb() ? 'nb' : 'en'; } }
+const speechLang = () => (isNb() ? 'nb-NO' : 'en-GB');
 if ('speechSynthesis' in window) { loadVoices(); try { speechSynthesis.onvoiceschanged = loadVoices; } catch { /* ignore */ } }
 function guideVoice() {
-  if (!voices.length) loadVoices();
-  const pref = ['Samantha', 'Google UK English Female', 'Karen', 'Moira', 'Tessa', 'Serena', 'Google US English', 'Female', 'Zira', 'Aria', 'Jenny'];
+  if (!voices.length || voicesLang !== (isNb() ? 'nb' : 'en')) loadVoices();
+  const pref = isNb() ? ['Nora', 'Google norsk', 'Pernille', 'Iselin', 'Finn'] : ['Samantha', 'Google UK English Female', 'Karen', 'Moira', 'Tessa', 'Serena', 'Google US English', 'Female', 'Zira', 'Aria', 'Jenny'];
   for (const p of pref) { const v = voices.find((x) => x.name.includes(p)); if (v) return v; }
   return voices[0] || null;
 }
 /** A voice for a character: kids higher, grown-ups lower, grandparents slower; varied where the device has several voices. */
 export function voiceFor(person) {
   if (!person) return { voice: guideVoice(), pitch: 1.05, rate: 0.98 };
-  if (!voices.length) loadVoices();
+  if (!voices.length || voicesLang !== (isNb() ? 'nb' : 'en')) loadVoices();
   const i = [...person.id].reduce((a, c) => a + c.charCodeAt(0), 0);
   const v = voices.length > 1 ? voices[i % voices.length] : guideVoice();
   if (person.body === 'dog') return { voice: v, pitch: 1.6, rate: 1.1 };
@@ -79,7 +82,7 @@ export function speak(text, { force = false, who = null, interrupt = true } = {}
     try {
       if (interrupt) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
-      const vv = voiceFor(who); if (vv.voice) { u.voice = vv.voice; u.lang = vv.voice.lang; } else u.lang = 'en-GB';
+      const vv = voiceFor(who); if (vv.voice) { u.voice = vv.voice; u.lang = vv.voice.lang; } else u.lang = speechLang();
       u.pitch = vv.pitch; u.rate = vv.rate;
       let done = false; const fin = () => { if (!done) { done = true; res(); } };
       u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + String(text).length * 110);
@@ -120,7 +123,7 @@ export function listen() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
   return new Promise((res) => {
     try {
-      const r = new SR(); r.lang = 'en-GB'; r.interimResults = false; r.maxAlternatives = 1;
+      const r = new SR(); r.lang = speechLang(); r.interimResults = false; r.maxAlternatives = 1;
       let got = ''; r.onresult = (e) => { got = e.results[0][0].transcript; }; r.onend = () => res(got || ''); r.onerror = () => res('');
       r.start(); setTimeout(() => { try { r.stop(); } catch { /* ignore */ } }, 7000);
     } catch { res(''); }
@@ -132,7 +135,7 @@ export function listenLive(onText) {
   let r = null;
   const done = new Promise((res) => {
     try {
-      r = new SR(); r.lang = 'en-GB'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; let text = '';
+      r = new SR(); r.lang = speechLang(); r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; let text = '';
       r.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; text = t; onText(t); };
       r.onend = () => res(text.trim()); r.onerror = () => res(text.trim());
       r.start(); setTimeout(() => { try { r.stop(); } catch { /* ignore */ } }, 12000);
