@@ -129,7 +129,7 @@ const NORSK = {
 const ALIAS = {
   greg: 'diary', gregory: 'diary', wimpy: 'diary', heffley: 'diary', rowley: 'diary', simba: 'lion king', nala: 'lion king', pumbaa: 'lion king', timon: 'lion king', scar: 'lion king', rafiki: 'monkey',
   genie: 'magic lamp', jasmine: 'princess', abu: 'monkey', rajah: 'tiger', iago: 'parrot', barnum: 'ringmaster', showman: 'greatest showman', circus: 'circus', ducks: 'mighty ducks', hockey: 'hockey', jack: 'rock', dewey: 'rock',
-  harry: 'wizard', potter: 'wizard', hogwarts: 'wizard castle', hermione: 'wizard', ron: 'wizard', weasley: 'wizard', dumbledore: 'wizard', hagrid: 'wizard', snape: 'wizard', voldemort: 'wizard', quidditch: 'broom wings', snitch: 'golden wing', hedwig: 'owl', gryffindor: 'wizard', slytherin: 'wizard', hufflepuff: 'wizard', ravenclaw: 'wizard', muggle: 'wizard', witch: 'wizard', wizards: 'wizard', wands: 'wand', spells: 'spell', potions: 'potion', brooms: 'broom', broomstick: 'broom',
+  potter: 'harry', hogwarts: 'wizard castle', weasley: 'ron ginny', granger: 'hermione', malfoy: 'draco', albus: 'dumbledore', severus: 'snape', rubeus: 'hagrid', longbottom: 'neville', lovegood: 'luna', quidditch: 'broom wings', snitch: 'golden wing', gryffindor: 'wizard', slytherin: 'wizard', hufflepuff: 'wizard', ravenclaw: 'wizard', muggle: 'wizard', witch: 'wizard', wizards: 'wizard', wands: 'wand', spells: 'spell', potions: 'potion', brooms: 'broom', broomstick: 'broom',
   claus: 'santa', rudolph: 'reindeer', xmas: 'christmas', 'father': 'santa', elves: 'elf', presents: 'present', gifts: 'present', gift: 'present',
   elsa: 'snow', anna: 'snow', frozen: 'snow', mario: 'mushroom', minecraft: 'bricks', pokemon: 'animals', unicorn: 'unicorn', mum: 'grown-ups', mom: 'grown-ups', dad: 'grown-ups', granny: 'paati', grandma: 'paati', grandpa: 'thatha',
 };
@@ -146,7 +146,7 @@ export function search(q) {
   if (!words.length) return { results: [], note: null };
   let note = null;
   words = words.flatMap((w) => {
-    if (ALIAS[w]) { if (['greg', 'gregory', 'wimpy', 'heffley', 'rowley'].includes(w)) note = 'I can\'t draw Greg, but here is a funny diary-kid outfit for one of your family!'; if (['harry', 'potter', 'hermione', 'ron', 'weasley', 'dumbledore', 'hagrid', 'snape', 'voldemort'].includes(w)) note = 'I can\'t draw the people from the film, but here is a magic school! Put a wizard robe on anyone in your family.'; return ALIAS[w].split(' '); }
+    if (ALIAS[w]) { if (['greg', 'gregory', 'wimpy', 'heffley', 'rowley'].includes(w)) note = 'I can\'t draw Greg, but here is a funny diary-kid outfit for one of your family!'; return ALIAS[w].split(' '); }
     if (NORSK[w]) return NORSK[w].split(' ');
     return [w];
   });
