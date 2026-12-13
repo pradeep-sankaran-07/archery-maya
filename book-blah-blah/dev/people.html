@@ -12,7 +12,7 @@ let items = [];
 if (mode === 'all') items = allPeople().map((p) => ({ id: p.id, pose: 'stand', face: 'happy', label: p.name }));
 else if (mode === 'poses') { const ids = (q.get('ids') || 'maya,pradeep,paati,benji').split(','); for (const id of ids) for (const p of POSES) items.push({ id, pose: p.id, face: 'happy', label: id + ' ' + p.id }); }
 else if (mode === 'faces') { const ids = (q.get('ids') || 'maya,dk,benji').split(','); for (const id of ids) for (const f of FACES) items.push({ id, pose: 'stand', face: f.id, label: id + ' ' + f.id }); }
-else if (mode === 'outfits') { const os = ['diary','ringmaster','vest','football','hockey','rockstar','builder','princess','explorer','superhero','pirate']; for (const o of os) items.push({ id: q.get('id') || 'maya', pose: 'stand', face: 'happy', outfit: o, label: o }); }
+else if (mode === 'outfits') { const os = q.get('os') ? q.get('os').split(',') : ['diary','ringmaster','vest','football','hockey','rockstar','builder','princess','explorer','superhero','pirate']; for (const o of os) items.push({ id: q.get('id') || 'maya', pose: 'stand', face: 'happy', outfit: o, label: o }); }
 const cols = +(q.get('cols') || 8); const cell = +(q.get('cell') || 200);
 const rows = Math.ceil(items.length / cols);
 c.width = cols * cell; c.height = rows * (cell * 1.25);

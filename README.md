@@ -32,7 +32,7 @@ Source and design notes: [`architect-blah-blah/`](architect-blah-blah/).
 
 ## 📚 Also here: Book Blah-Blah
 
-Make real-looking books, designed with Maya (8). The purple **comic book** tells a story: pick what kind of story and who is in it, then on every page choose what happens, build the picture from black line art (the whole family, worlds from all the other games, a Christmas shelf, about 190 things to search for), colour it with crayons that help keep it neat, and add speech bubbles. Publish it, hear it read aloud, or save it as a PDF to send or print. The blue **drawing book** has 100 pages to draw anything, with a pencil, a ruler and the same library.
+Make real-looking books, designed with Maya (8). The purple **comic book** tells a story: pick what kind of story and who is in it, then on every page choose what happens, build the picture from black line art (the whole family, worlds from all the other games, a Christmas and Magic school shelves, about 205 things to search for), colour it with crayons that help keep it neat, and add speech bubbles. Publish it, hear it read aloud, or save it as a PDF to send or print. The blue **drawing book** has 100 pages to draw anything, with a pencil, a ruler and the same library.
 
 **[https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/](https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/)**
 

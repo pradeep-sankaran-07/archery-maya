@@ -16,6 +16,9 @@ const PLACES = [
   [/\bchennai\b|\bindia\b/, 'beach', ['rickshaw'], 'p-chennai'],
   [/\bpalawan\b|\bisland\b/, 'beach', ['beach-hut'], 'p-palawan'],
   [/\balps\b|\bswitzerland\b/, 'mountains', ['chalet'], 'p-alps'],
+  [/\bpotions?\b|\bcauldron/, 'great-hall', ['cauldron', 'potions'], null, 'wizard'],
+  [/\bgreat hall\b|\bfeast\b/, 'great-hall', ['candles'], null, 'wizard'],
+  [/\bhogwarts|\bwizard|\bwitch|\bmagic school|\bharry potter|\bquidditch|\bspells?\b|\bwands?\b|\bbroom/, 'castle-night', ['wand']],
   [/\blibrar/, 'library', ['book']],
   [/\bunder ?water\b|\bunder the sea\b|\bdiv(e|es|ing)\b|\bmermaid/, 'underwater', []],
   [/\bspace\b|\brocket|\bplanet|\bastronaut|\bon the moon\b/, 'space', ['rocket']],
@@ -43,7 +46,7 @@ const PLACES = [
   [/\bcity\b|\btown\b|\bstreet|\bbus\b|\btaxi|\bcar\b|\btrain\b/, 'city', []],
   [/\bhome\b|\bhouse\b|\bliving room|\bsofa\b/, 'bedroom', []],
 ];
-const NICK = { dad: 'pradeep', daddy: 'pradeep', papa: 'pradeep', pappa: 'pradeep', mum: 'karen', mummy: 'karen', mom: 'karen', mommy: 'karen', mamma: 'karen', granny: 'paati', grandma: 'paati', grandpa: 'thatha', grandad: 'thatha', dog: 'benji', puppy: 'benji', santa: 'x-santa', elf: 'x-elf', teacher: 'x-teacher', baby: 'x-baby' };
+const NICK = { dad: 'pradeep', daddy: 'pradeep', papa: 'pradeep', pappa: 'pradeep', mum: 'karen', mummy: 'karen', mom: 'karen', mommy: 'karen', mamma: 'karen', granny: 'paati', grandma: 'paati', grandpa: 'thatha', grandad: 'thatha', dog: 'benji', puppy: 'benji', santa: 'x-santa', headmaster: 'x-wizard', elf: 'x-elf', teacher: 'x-teacher', baby: 'x-baby' };
 const POSE = [[/\bread|\bsit|\beat|\bsleep|\bdraw|\bwrit/, 'sit'], [/\brun|\bplay|\bchase|\brace|\bhurr|\bescape/, 'run'], [/\bdanc|\bjump|\bcheer|\bparty|\bwin|\bcelebrat|\bhooray|\bscore/, 'cheer'], [/\bpoint|\blook|\bfind|\bsee|\bsearch/, 'point'], [/\bhello|\bwave|\bmeet|\bbye/, 'wave']];
 const FACE = [[/\bsad|\bcr(y|ies|ying)|\blost\b|\bmiss/, 'sad'], [/\bscar|\bafraid|\bmonster|\bghost|\bspooky/, 'scared'], [/\bangry|\bcross\b|\bmad\b|\bgrump/, 'angry'], [/\bsurpris|\bwow\b|\bamazing|\bmagic/, 'surprised'], [/\blaugh|\bfunny|\bsilly|\bjoke|\bgiggl/, 'laugh']];
 
@@ -79,10 +82,13 @@ export function sceneFromWords(text, names, fallbackBg = 'park') {
       ents.find((e) => e.tags.toLowerCase().split(/[\s,]+/).some((x) => x === w || x === single));
     if (hit && !things.includes(hit.id) && !things.some((x) => x.split('-').includes(hit.id))) things.push(hit.id);
   }
+  if (bg === 'castle-night') for (let i = things.length - 1; i >= 0; i--) if (['castle', 'magic-castle'].includes(things[i])) things.splice(i, 1); // the backdrop is the castle
   // lay them out: people across the middle, things at the sides
   const n = who.length; const p = who.slice(0, 4).map((id, i) => [id, pose, face, n === 1 ? 0.45 : 0.28 + (i * 0.44) / Math.max(1, Math.min(4, n) - 1), false]);
   const ground = things.filter((id) => thingById(id) && thingById(id).cat !== 'sky'); const sky = things.filter((id) => thingById(id) && thingById(id).cat === 'sky');
   const spots = [0.12, 0.86, 0.66, 0.3];
   const tt = [...ground.slice(0, 3).map((id, i) => [id, spots[i], 0.9]), ...sky.slice(0, 2).map((id, i) => [id, i ? 0.62 : 0.82, 0.6])];
-  return { bg, p, t: tt, world: place && place[3] ? place[3] : null };
+  // dressing up: at the magic school everyone wears a robe
+  const outfit = (place && place[4]) || (/\bwizards?\b|\bwitch|\bhogwarts|\bharry potter|\bmagic school|\bquidditch/.test(t) ? 'wizard' : undefined);
+  return { bg, p, t: tt, outfit, world: place && place[3] ? place[3] : null };
 }

@@ -58,6 +58,7 @@ export const EXTRAS = [
   { id: 'x-coach', name: 'Coach', body: 'adult', look: { hair: 'buzz', features: ['cap'], top: 'hoodie', bottom: 'trousers' } },
   { id: 'x-baby', name: 'Baby', body: 'baby', look: { hair: 'curlyshort', features: [], top: 'tee', bottom: 'shorts' } },
   { id: 'x-kid', name: 'New kid', body: 'kid', look: { hair: 'short', features: ['freckles'], top: 'hoodie', bottom: 'shorts' } },
+  { id: 'x-wizard', name: 'Old wizard', body: 'adult', tags: 'wizard magic school teacher headmaster old beard', look: { hair: 'bald', features: ['beard', 'moustache'], top: 'robe', bottom: 'trousers', outfit: 'wizard-hat' } },
   { id: 'x-santa', name: 'Santa', body: 'adult', tags: 'santa claus father christmas julenisse jul christmas', look: { hair: 'bald', features: ['beard', 'moustache'], top: 'santa', bottom: 'trousers', outfit: 'santa' } },
   { id: 'x-elf', name: 'Elf', body: 'kid', tags: 'elf helper christmas jul', look: { hair: 'short', features: ['freckles'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
   { id: 'x-nisse', name: 'Nisse', body: 'kid', tags: 'nisse norway gnome christmas jul', look: { hair: 'bald', features: ['beard'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
@@ -78,6 +79,8 @@ export const OUTFITS = [
   { id: 'pirate', name: 'Pirate', tags: 'pirate ship treasure hat', locked: true },
   { id: 'santa', name: 'Santa suit', tags: 'santa claus father christmas julenisse jul christmas red suit' },
   { id: 'elf', name: 'Christmas elf', tags: 'elf nisse christmas jul helper' },
+  { id: 'wizard', name: 'Wizard school robe', tags: 'wizard witch magic school robe scarf glasses harry potter hogwarts' },
+  { id: 'wizard-hat', name: 'Wizard hat and robe', tags: 'wizard witch magic hat robe stars' },
 ];
 
 /** Everyone the library can put on a page: the family first, then extras. */
@@ -206,14 +209,15 @@ function outfitLook(id, base) {
   if (id === 'santa') Object.assign(L, { top: 'santa', bottom: 'trousers' });
   if (id === 'elf') Object.assign(L, { top: 'elf', bottom: 'trousers' });
   if (id === 'police') Object.assign(L, { top: 'police' });
+  if (id === 'wizard' || id === 'wizard-hat') Object.assign(L, { top: 'robe' });
   // hats replace caps and bows
-  if (['ringmaster', 'vest', 'hockey', 'builder', 'princess', 'explorer', 'pirate', 'police', 'santa', 'elf'].includes(id)) L.features = (base.features || []).filter((x) => !['cap', 'bow', 'headband'].includes(x));
+  if (['ringmaster', 'vest', 'hockey', 'builder', 'princess', 'explorer', 'pirate', 'police', 'santa', 'elf', 'wizard-hat'].includes(id)) L.features = (base.features || []).filter((x) => !['cap', 'bow', 'headband'].includes(x));
   return L;
 }
 
 // ── body parts ─────────────────────────────────────────────────
 function legs(art, look, lL, lR, B, hipY, gy, body) {
-  const R = B.legR; const bottom = look.top === 'dress' || look.top === 'gown' ? 'none' : look.bottom;
+  const R = B.legR; const bottom = look.top === 'dress' || look.top === 'gown' || look.top === 'robe' ? 'none' : look.bottom;
   const skinLegs = bottom !== 'trousers' && bottom !== 'baggy';
   const socks = look.outfit === 'football';
   for (const pts of [lL, lR]) {
@@ -249,14 +253,19 @@ function shoe(art, p, side, B, boot) {
 function torso(art, look, cx, shY, hipY, B, body) {
   const sh = B.sh; const hip = B.hip + 9; const top = look.top;
   const kid = body === 'kid' || body === 'baby';
-  const bottomY = top === 'dress' || top === 'gown' ? hipY + (top === 'gown' ? (art.h - 10 - hipY) * 0.92 : (B.up * 0.85)) : hipY + 10;
-  if (top === 'dress' || top === 'gown') {
-    const flare = top === 'gown' ? sh * 1.6 : sh * 1.15;
+  const bottomY = top === 'dress' || top === 'gown' || top === 'robe' ? hipY + (top === 'gown' || top === 'robe' ? (art.h - 10 - hipY) * 0.92 : (B.up * 0.85)) : hipY + 10;
+  if (top === 'dress' || top === 'gown' || top === 'robe') {
+    const flare = top === 'gown' ? sh * 1.6 : top === 'robe' ? sh * 1.3 : sh * 1.15;
     const d = smooth([[cx - sh * 0.45, shY - 6], [cx - sh, shY + 4], [cx - sh * 0.86, shY + 40], [cx - hip * 0.8, hipY - 22], [cx - flare, bottomY - 10], [cx - flare * 0.6, bottomY + 4], [cx, bottomY + 6], [cx + flare * 0.6, bottomY + 4], [cx + flare, bottomY - 10], [cx + hip * 0.8, hipY - 22], [cx + sh * 0.86, shY + 40], [cx + sh, shY + 4], [cx + sh * 0.45, shY - 6], [cx, shY + 8]], true, 0.55);
     const pc = art.piece('top', d);
     pc.line(`M${cx - hip * 0.85} ${hipY - 18}Q${cx} ${hipY - 8} ${cx + hip * 0.85} ${hipY - 18}`, 0.45);
     pc.line(`M${cx - flare * 0.35} ${hipY + 4}L${cx - flare * 0.55} ${bottomY - 4}M${cx + flare * 0.35} ${hipY + 4}L${cx + flare * 0.55} ${bottomY - 4}`, 0.35);
     if (top === 'gown') pc.line(`M${cx - sh * 0.5} ${shY + 6}Q${cx} ${shY + 30} ${cx + sh * 0.5} ${shY + 6}`, 0.45);
+    if (top === 'robe') {
+      pc.line(`M${cx} ${shY + 10}L${cx} ${bottomY + 4}`, 0.7);
+      art.piece('scarf', `M${cx - sh * 0.62} ${shY - 2}Q${cx} ${shY + 22} ${cx + sh * 0.62} ${shY - 2}L${cx + sh * 0.6} ${shY + 14}Q${cx} ${shY + 40} ${cx - sh * 0.6} ${shY + 14}Z`);
+      const sc = art.piece('scarf', rr(cx + sh * 0.12, shY + 18, sh * 0.32, (hipY - shY) * 0.8, 4)); for (let k = 1; k < 5; k++) sc.line(`M${cx + sh * 0.12} ${shY + 18 + k * (hipY - shY) * 0.16}h${sh * 0.32}`, 0.5);
+    }
     return;
   }
   const tails = top === 'tailcoat';
@@ -289,7 +298,7 @@ function armArt(art, look, a, side, B, pointing, front = false) {
   const R = B.armR; const top = look.top;
   if (front) a = [lerp(a[0], a[1], 0.7), a[1], a[2]];
   art.piece('skin', limb(a, R));
-  const long = ['hoodie', 'shirt', 'jacket', 'tailcoat', 'police', 'gown', 'santa', 'elf'].includes(top) || look.outfit === 'hockey';
+  const long = ['hoodie', 'shirt', 'jacket', 'tailcoat', 'police', 'gown', 'santa', 'elf', 'robe'].includes(top) || look.outfit === 'hockey';
   const none = top === 'vest' || top === 'dress' || top === 'apron' && false;
   const sleeveGroup = top === 'hivis' || top === 'apron' ? 'top' : top === 'gown' ? 'top' : 'top';
   if (!none) {
@@ -392,6 +401,7 @@ function features(art, look, c, r) {
   if (o === 'princess') art.piece('hat', poly([[x - R * 0.6, y - R * 0.95], [x - R * 0.68, y - R * 1.5], [x - R * 0.32, y - R * 1.2], [x, y - R * 1.6], [x + R * 0.32, y - R * 1.2], [x + R * 0.68, y - R * 1.5], [x + R * 0.6, y - R * 0.95]])).dot(ell(x, y - R * 1.15, r * 0.06));
   if (o === 'santa') { art.piece('hat', `M${x - R * 0.95} ${y - r * 0.45}Q${x - R * 0.45} ${y - R * 2.0} ${x + R * 1.05} ${y - R * 1.3}Q${x + R * 0.45} ${y - R * 1.05} ${x + R * 0.95} ${y - r * 0.45}Z`); art.piece('trim', ell(x + R * 1.12, y - R * 1.24, r * 0.22)); art.piece('trim', rr(x - R * 1.05, y - r * 0.66, R * 2.1, r * 0.34, r * 0.16)); }
   if (o === 'elf') { art.piece('hat', `M${x - R * 0.92} ${y - r * 0.5}L${x + R * 0.25} ${y - R * 2.25}L${x + R * 0.92} ${y - r * 0.5}Z`); art.piece('bell', ell(x + R * 0.25, y - R * 2.28, r * 0.15)); art.piece('hat', rr(x - R * 1.0, y - r * 0.64, R * 2.0, r * 0.28, r * 0.12)); }
+  if (o === 'wizard-hat') { art.piece('hat', ell(x, y - r * 0.62, R * 1.45, r * 0.22)); art.piece('hat', `M${x - R * 0.8} ${y - r * 0.7}Q${x - R * 0.3} ${y - R * 1.6} ${x + R * 0.2} ${y - R * 2.5}Q${x + R * 0.9} ${y - R * 2.6} ${x + R * 1.1} ${y - R * 2.2}Q${x + R * 0.5} ${y - R * 2.0} ${x + R * 0.5} ${y - R * 1.5}Q${x + R * 0.6} ${y - R * 1.0} ${x + R * 0.8} ${y - r * 0.7}Z`); art.piece('stars', poly([[x - R * 0.12, y - R * 1.5], [x - R * 0.02, y - R * 1.3], [x + R * 0.2, y - R * 1.3], [x + R * 0.02, y - R * 1.16], [x + R * 0.1, y - R * 0.95], [x - R * 0.12, y - R * 1.08], [x - R * 0.34, y - R * 0.95], [x - R * 0.26, y - R * 1.16], [x - R * 0.44, y - R * 1.3], [x - R * 0.22, y - R * 1.3]])); }
   if (o === 'explorer') { art.piece('hat', `M${x - R * 0.75} ${y - r * 0.5}Q${x - R * 0.7} ${y - R * 1.4} ${x} ${y - R * 1.4}Q${x + R * 0.7} ${y - R * 1.4} ${x + R * 0.75} ${y - r * 0.5}Z`); art.piece('hat', ell(x, y - r * 0.52, R * 1.45, R * 0.2)); }
   if (o === 'pirate') art.piece('hat', `M${x - R * 1.4} ${y - r * 0.55}Q${x} ${y - R * 2.0} ${x + R * 1.4} ${y - r * 0.55}Q${x} ${y - r * 0.95} ${x - R * 1.4} ${y - r * 0.55}Z`).line(`M${x - r * 0.2} ${y - R * 1.2}l${r * 0.2} ${r * 0.18}l${r * 0.2} ${-r * 0.18}`, 0.5);
   if (o === 'police') { art.piece('hat', `M${x - R * 0.95} ${y - r * 0.45}L${x - R * 1.05} ${y - R * 1.25}L${x + R * 1.05} ${y - R * 1.25}L${x + R * 0.95} ${y - r * 0.45}Z`).dot(ell(x, y - R * 0.95, r * 0.1)); art.piece('hat', `M${x - R * 0.95} ${y - r * 0.45}Q${x} ${y - r * 0.25} ${x + R * 0.95} ${y - r * 0.45}L${x + R * 0.9} ${y - r * 0.6}H${x - R * 0.9}Z`); }
