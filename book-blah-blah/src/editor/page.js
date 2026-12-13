@@ -188,6 +188,7 @@ function drawPaint(ctx, page, book) {
   }
 }
 import * as LA from '../art/lineart.js';
+import { tr } from '../i18n/index.js';
 export function drawInk(ctx, page) {
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const s of page.ink) {
@@ -218,7 +219,7 @@ function drawTitle(ctx, page, book) {
     if (t.colour === 'gold') { const g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2); g.addColorStop(0, '#fff1b0'); g.addColorStop(0.45, '#e7b93a'); g.addColorStop(0.55, '#b5861d'); g.addColorStop(1, '#f6d66b'); ctx.fillStyle = g; } else ctx.fillStyle = t.colour || PAPER;
     ctx.fillText(ln, PW / 2, y);
   });
-  ctx.font = '46px "Patrick Hand", "Comic Neue", sans-serif'; ctx.fillStyle = INK; ctx.fillText(`by ${book.authorName || 'me'}`, PW / 2, 1400);
+  ctx.font = '46px "Patrick Hand", "Comic Neue", sans-serif'; ctx.fillStyle = INK; ctx.fillText(tr(`by ${book.authorName || 'me'}`), PW / 2, 1400);
 }
 function drawNarration(ctx, page, book) {
   const text = page.narration && page.narration.text; const diary = book.paper === 'diary';
@@ -256,7 +257,7 @@ export function drawPage(ctx, page, book, opts = {}) {
   });
   drawPaint(ctx, page, book);
   drawInk(ctx, page);
-  if (page.layout === 'end') { ctx.save(); ctx.font = '150px Bangers, Impact, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 22; ctx.strokeStyle = INK; ctx.strokeText('THE END', PW / 2, 220); ctx.fillStyle = '#ffc94a'; ctx.fillText('THE END', PW / 2, 220); ctx.restore(); }
+  if (page.layout === 'end') { ctx.save(); ctx.font = '150px Bangers, Impact, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 22; ctx.strokeStyle = INK; ctx.strokeText(tr('THE END'), PW / 2, 220); ctx.fillStyle = '#ffc94a'; ctx.fillText(tr('THE END'), PW / 2, 220); ctx.restore(); }
   // panel borders: pencil grey while working, inked when the page is done
   for (const p of ps) {
     if (p.free) continue;

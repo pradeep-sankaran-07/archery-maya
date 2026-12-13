@@ -6,6 +6,7 @@ import { SCENES } from '../art/scenes.js';
 import { allPeople, OUTFITS } from '../art/people.js';
 import { THEMES, LEVEL2 } from '../../../math-quest/src/themes.js';
 import { PLACES } from '../../../architect-blah-blah/src/data.js';
+import { nbName } from '../i18n/index.js';
 
 export const CATS = [
   { id: 'scenes', name: 'Places', emoji: '🏞️' },
@@ -102,6 +103,8 @@ export function entries() {
     ...THINGS.map((t) => ({ kind: 'thing', id: t.id, name: t.name, cat: t.cat, tags: `${t.name} ${t.tags}` })),
     ...OUTFITS.filter((o) => o.id !== 'none').map((o) => ({ kind: 'outfit', id: o.id, name: o.name, cat: 'people', tags: `${o.name} ${o.tags || ''} outfit costume clothes dress up`, locked: o.locked })),
   ];
+  // Norwegian names are tags too, so "eik" finds the oak tree
+  for (const e of ENTRIES) { const n = nbName(e.name); if (n) e.tags += ` ${n.toLowerCase()}`; }
   // world names become tags too, so "Aladdin" finds the lamp and the palace
   for (const w of allWorlds()) {
     const words = `${w.name} ${w.place || ''}`.toLowerCase();

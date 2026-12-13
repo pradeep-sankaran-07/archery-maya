@@ -18,6 +18,12 @@ Play: https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/
   At the end she makes the cover and presses Publish. The book gets reviews from the family and can be read aloud, sent or printed. "Part 2" starts a sequel with the same coloured cast.
 - **Drawing book (blue).** 100 pages, no story. The same library and crayons, with a pencil, a ruler that snaps straight, and an idea button.
 
+## English and Norwegian
+
+The first page has a small **English / Norsk** switch (also on the "Who are you?" screen). It is not a step, and it is remembered. In Norwegian, everything on screen is in Norwegian, the voice speaks Norwegian (where the device has a Norwegian voice), voice input listens for Norwegian, and story cards, speech lines, captions, sound words and word tiles go onto her pages in Norwegian. Her own ideas work in Norwegian too: "Maya og Lily går på biblioteket" builds the library page. Search finds things by their Norwegian names ("eik", "juletre", "tryllestav"). A book keeps the language it was written in.
+
+The translations live in `src/i18n/nb.js`, keyed by the English text, so a word can be changed there. `src/i18n/index.js` swaps the text as screens appear.
+
 ## The library
 
 About 206 things, 29 backdrops, all 32 family members (from `src/config.js`) in 6 poses and 6 faces, extras (including Santa, an elf, a nisse and an old wizard), and 15 outfits. There is a Christmas shelf with a Christmas tree, Santa, reindeer, a sleigh, presents, a snowman, stockings, a fireplace and more. There is a Magic school shelf for Harry Potter fans: a wizard castle and great hall, wands, broomsticks, an owl and owl post letter, a cauldron, potions, a spell book, a wizard hat, floating candles, a crystal ball, a dragon, a golden ball with wings, a school trunk and a red steam express, plus a wizard robe outfit for anyone in the family. The key Harry Potter characters are there with name tags, as Maya's dad asked for this family game: Harry, Hermione, Ron, Ginny, Neville, Luna, Draco, Dumbledore, McGonagall, Snape, Hagrid (extra tall), Voldemort and Dobby, plus Hedwig. Their usual colours glow in the crayon box. Saying "Maya meets Harry and Dobby" puts them at the wizard school. Worlds are bucketed:

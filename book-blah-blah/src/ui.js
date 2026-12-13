@@ -3,6 +3,7 @@
 import { app } from './app.js';
 import { state, settings, saveState } from './db.js';
 import { speak, hush, sfx } from './audio.js';
+import { tr } from './i18n/index.js';
 
 const $ = (id) => document.getElementById(id);
 export function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
@@ -80,6 +81,7 @@ export let onHelp = null;
 export function setHelp(fn) { onHelp = fn; }
 /** Show a line at the bottom and speak it. */
 export function say(text, { who = null, voice = true, quiet = false } = {}) {
+  text = tr(text);
   const c = $('caption'); c.classList.remove('hidden'); lastSaid = text; lastWho = who;
   c.innerHTML = `<span class="cap-mark"></span><p>${who ? `<b>${esc(who.name)}:</b> ` : ''}${esc(text)}</p>
     <button class="tb cap-btn" id="cap-again" aria-label="Hear it again">${IC.again}</button>
@@ -101,6 +103,7 @@ export function modal(html, { small = false, sheet = false, onClose = null, cls 
   return { root, close, $: (s) => root.querySelector(s) };
 }
 export function toast(text, cls = '') {
+  text = tr(text);
   const t = el(`<div class="toast ${cls}">${esc(text)}</div>`); $('toasts').appendChild(t);
   setTimeout(() => t.classList.add('out'), 2200); setTimeout(() => t.remove(), 2700);
 }
