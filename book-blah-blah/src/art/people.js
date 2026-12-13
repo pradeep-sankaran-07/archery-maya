@@ -59,6 +59,20 @@ export const EXTRAS = [
   { id: 'x-baby', name: 'Baby', body: 'baby', look: { hair: 'curlyshort', features: [], top: 'tee', bottom: 'shorts' } },
   { id: 'x-kid', name: 'New kid', body: 'kid', look: { hair: 'short', features: ['freckles'], top: 'hoodie', bottom: 'shorts' } },
   { id: 'x-wizard', name: 'Old wizard', body: 'adult', tags: 'wizard magic school teacher headmaster old beard', look: { hair: 'bald', features: ['beard', 'moustache'], top: 'robe', bottom: 'trousers', outfit: 'wizard-hat' } },
+  // Harry Potter characters (for Maya's own books). Colours glow in the crayon box as hints.
+  { id: 'hp-harry', name: 'Harry Potter', body: 'kid', tags: 'harry potter wizard hogwarts gryffindor boy glasses scar', look: { hair: 'spiky', features: ['glasses', 'scar'], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#2b1d14', top: '#26262b', scarf: '#b3262e' } },
+  { id: 'hp-hermione', name: 'Hermione', body: 'kid', tags: 'hermione granger wizard witch hogwarts gryffindor', look: { hair: 'curly', features: [], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#7a4a25', top: '#26262b', scarf: '#b3262e' } },
+  { id: 'hp-ron', name: 'Ron', body: 'kid', tags: 'ron weasley wizard hogwarts gryffindor red hair', look: { hair: 'short', features: ['freckles'], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#e0662b', top: '#26262b', scarf: '#b3262e' } },
+  { id: 'hp-ginny', name: 'Ginny', body: 'kid', tags: 'ginny weasley wizard witch hogwarts gryffindor red hair', look: { hair: 'long', features: ['freckles'], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#d9541e', top: '#26262b', scarf: '#b3262e' } },
+  { id: 'hp-neville', name: 'Neville', body: 'kid', tags: 'neville longbottom wizard hogwarts gryffindor', look: { hair: 'short', features: [], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#5a3a22', top: '#26262b', scarf: '#b3262e' } },
+  { id: 'hp-luna', name: 'Luna', body: 'kid', tags: 'luna lovegood wizard witch hogwarts ravenclaw', look: { hair: 'longwavy', features: [], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#f1d77a', top: '#26262b', scarf: '#2a4c9b' } },
+  { id: 'hp-draco', name: 'Draco', body: 'kid', tags: 'draco malfoy wizard hogwarts slytherin', look: { hair: 'side', features: [], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#efe2a8', top: '#26262b', scarf: '#2e7d4a' } },
+  { id: 'hp-dumbledore', name: 'Dumbledore', body: 'elder', tags: 'dumbledore albus headmaster wizard hogwarts beard old', look: { hair: 'long', features: ['longbeard', 'glasses'], top: 'robe', bottom: 'trousers', outfit: 'wizard-hat' }, colours: { hair: '#e8e8e8', top: '#6a3fa0', hat: '#6a3fa0' } },
+  { id: 'hp-mcgonagall', name: 'McGonagall', body: 'elder', tags: 'mcgonagall professor teacher witch wizard hogwarts', look: { hair: 'bun', features: ['glasses'], top: 'robe', bottom: 'trousers', outfit: 'wizard-hat' }, colours: { hair: '#55524d', top: '#1f6b3a', hat: '#1f6b3a' } },
+  { id: 'hp-snape', name: 'Snape', body: 'adult', tags: 'snape severus professor teacher potions wizard hogwarts slytherin', look: { hair: 'bob', features: [], top: 'robe', bottom: 'trousers', outfit: 'wizard' }, colours: { hair: '#141414', top: '#141414', scarf: '#2e7d4a' } },
+  { id: 'hp-hagrid', name: 'Hagrid', body: 'giant', tags: 'hagrid rubeus giant keeper wizard hogwarts beard big', look: { hair: 'curly', features: ['longbeard'], top: 'jacket', bottom: 'trousers' }, colours: { hair: '#3b2616', top: '#6b4a2b', bottom: '#4a3a2a' } },
+  { id: 'hp-voldemort', name: 'Voldemort', body: 'adult', tags: 'voldemort dark lord he who must not be named wizard baddie', look: { hair: 'bald', features: ['nohair', 'nonose'], top: 'robe', bottom: 'trousers' }, colours: { top: '#141414', skin: '#e9e6df' } },
+  { id: 'hp-dobby', name: 'Dobby', body: 'baby', tags: 'dobby house elf free sock wizard hogwarts', look: { hair: 'bald', features: ['nohair', 'bigears', 'bigeyes'], top: 'dress' }, colours: { skin: '#c9c4a8', top: '#efe9da', eyes: '#3a8a4a' } },
   { id: 'x-santa', name: 'Santa', body: 'adult', tags: 'santa claus father christmas julenisse jul christmas', look: { hair: 'bald', features: ['beard', 'moustache'], top: 'santa', bottom: 'trousers', outfit: 'santa' } },
   { id: 'x-elf', name: 'Elf', body: 'kid', tags: 'elf helper christmas jul', look: { hair: 'short', features: ['freckles'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
   { id: 'x-nisse', name: 'Nisse', body: 'kid', tags: 'nisse norway gnome christmas jul', look: { hair: 'bald', features: ['beard'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
@@ -90,13 +104,14 @@ export function allPeople() {
     body: c.isPet ? 'dog' : c.isElder ? 'elder' : c.isAdult ? 'adult' : 'kid',
     look: LOOKS[c.id] || defaultLook(c), hint: c,
   }));
-  return [...fam, ...EXTRAS.map((x) => ({ ...x, group: 'Extras' }))];
+  return [...fam, ...EXTRAS.map((x) => ({ group: x.id.startsWith('hp-') ? 'Harry Potter' : 'Extras', ...x }))];
 }
 function defaultLook(c) { return { hair: c.isElder ? 'greybun' : c.isAdult ? 'side' : 'short', features: [], top: 'tee', bottom: 'trousers' }; }
 export const personById = (id) => allPeople().find((p) => p.id === id) || allPeople()[0];
 /** Crayon hints from the other games' colours (shirt, trousers, hair). */
 export function colourHints(id) {
-  const c = CHARACTERS.find((x) => x.id === id); if (!c) return {};
+  const x = EXTRAS.find((e) => e.id === id); if (x && x.colours) return x.colours;
+  const c = CHARACTERS.find((x2) => x2.id === id); if (!c) return {};
   const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
   return c.isPet ? { fur: hex(c.body), ears: hex(c.accent) } : { top: hex(c.body), bottom: hex(c.accent), hair: hex(c.hair) };
 }
@@ -106,6 +121,7 @@ const BODY = {
   kid: { H: 380, r: 47, sh: 36, hip: 21, up: 76, low: 74, aU: 58, aL: 54, hand: 11.5, legR: [14, 11.5, 10], armR: [12, 10, 8.5], foot: 15 },
   adult: { H: 470, r: 41, sh: 47, hip: 27, up: 108, low: 104, aU: 80, aL: 74, hand: 13, legR: [17.5, 14, 11.5], armR: [14.5, 12, 10], foot: 17 },
   elder: { H: 450, r: 41, sh: 45, hip: 28, up: 101, low: 98, aU: 76, aL: 71, hand: 13, legR: [17.5, 14, 11.5], armR: [14.5, 12, 10], foot: 17 },
+  giant: { H: 640, r: 52, sh: 70, hip: 40, up: 148, low: 142, aU: 110, aL: 102, hand: 19, legR: [25, 20, 16], armR: [21, 17, 14], foot: 23 },
   baby: { H: 210, r: 40, sh: 25, hip: 18, up: 34, low: 30, aU: 30, aL: 28, hand: 10, legR: [12.5, 11, 10], armR: [10, 9, 8], foot: 11 },
 };
 // arm/leg angles: degrees from straight down, + towards image right. [upper, lower, length factor]
@@ -157,7 +173,7 @@ export function personArt(o) {
   const span = Math.max(lL[2][1], lR[2][1]);
   const hipY = gy - B.foot * 0.55 - span;
   [lL, lR].forEach((pts) => pts.forEach((p) => { p[1] += hipY; }));
-  const torsoLen = P.body === 'kid' ? 98 : P.body === 'baby' ? 60 : 138;
+  const torsoLen = P.body === 'kid' ? 98 : P.body === 'baby' ? 60 : P.body === 'giant' ? 200 : 138;
   const shY = hipY - torsoLen; const neckY = shY - (P.body === 'baby' ? 4 : 12);
   const headC = [cx, neckY - r * 0.9];
   const arm = (side, A) => { const s = [cx + side * (B.sh - B.armR[0] * 0.75), shY + B.armR[0] * 0.95]; const e = at(s, B.aU, A[0]); const w = at(e, B.aL, A[1]); return [s, e, w]; };
@@ -181,12 +197,17 @@ export function personArt(o) {
   if (sit) drawLegs();
 
   // 5. head, face, hair, features
-  art.piece('skin', ell(headC[0] - r * 0.98, headC[1] + r * 0.08, r * 0.2, r * 0.25));
-  art.piece('skin', ell(headC[0] + r * 0.98, headC[1] + r * 0.08, r * 0.2, r * 0.25));
+  if (look.features.includes('bigears')) for (const sd of [-1, 1]) art.piece('skin', `M${headC[0] + sd * r * 0.8} ${headC[1] - r * 0.25}Q${headC[0] + sd * r * 1.9} ${headC[1] - r * 0.75} ${headC[0] + sd * r * 2.1} ${headC[1] - r * 0.35}Q${headC[0] + sd * r * 1.8} ${headC[1] + r * 0.35} ${headC[0] + sd * r * 0.85} ${headC[1] + r * 0.4}Z`).line(`M${headC[0] + sd * r * 1.0} ${headC[1]}Q${headC[0] + sd * r * 1.6} ${headC[1] - r * 0.3} ${headC[0] + sd * r * 2.0} ${headC[1] - r * 0.3}`, 0.4);
+  else {
+    art.piece('skin', ell(headC[0] - r * 0.98, headC[1] + r * 0.08, r * 0.2, r * 0.25));
+    art.piece('skin', ell(headC[0] + r * 0.98, headC[1] + r * 0.08, r * 0.2, r * 0.25));
+  }
   const head = art.piece('skin', smooth([[headC[0], headC[1] - r], [headC[0] + r * 0.88, headC[1] - r * 0.55], [headC[0] + r * 0.95, headC[1] + r * 0.2], [headC[0] + r * 0.62, headC[1] + r * 0.82], [headC[0], headC[1] + r * 1.02], [headC[0] - r * 0.62, headC[1] + r * 0.82], [headC[0] - r * 0.95, headC[1] + r * 0.2], [headC[0] - r * 0.88, headC[1] - r * 0.55]]));
   faceArt(head, headC, r, o.face || 'happy', look);
   if (look.features.includes('beard')) beard(art, headC, r);
+  if (look.features.includes('longbeard')) beard(art, headC, r, true);
   if (look.features.includes('moustache')) art.piece('hair', smooth([[headC[0] - r * 0.34, headC[1] + r * 0.52], [headC[0] - r * 0.1, headC[1] + r * 0.4], [headC[0], headC[1] + r * 0.45], [headC[0] + r * 0.1, headC[1] + r * 0.4], [headC[0] + r * 0.34, headC[1] + r * 0.52], [headC[0], headC[1] + r * 0.56]]));
+  art.noTufts = look.features.includes('nohair');
   hairFront(art, look.hair, headC, r);
   features(art, look, headC, r);
   return art;
@@ -319,7 +340,8 @@ function faceArt(head, c, r, face, look) {
   const [x, y] = c; const ex = r * 0.36; const ey = y + r * 0.1; const L = (d, w = 0.55) => head.line(d, w); const D = (d) => head.dot(d);
   const eye = (big) => { for (const s of [-1, 1]) { if (big) { L(ell(x + s * ex, ey, r * 0.15, r * 0.17), 0.45); D(ell(x + s * ex, ey + r * 0.02, r * 0.06)); } else D(ell(x + s * ex, ey, r * 0.075, r * 0.1)); } };
   const brow = (inner, outer) => { for (const s of [-1, 1]) L(`M${x + s * (ex - r * 0.15)} ${y - r * 0.2 + inner}Q${x + s * ex} ${y - r * 0.27 + (inner + outer) / 2 - r * 0.03} ${x + s * (ex + r * 0.17)} ${y - r * 0.2 + outer}`, 0.5); };
-  L(`M${x + r * 0.02} ${y + r * 0.26}q${r * 0.07} ${r * 0.12} ${-r * 0.05} ${r * 0.16}`, 0.45); // nose
+  if (look.features.includes('nonose')) for (const sd of [-1, 1]) L(`M${x + sd * r * 0.05} ${y + r * 0.3}l${sd * r * 0.03} ${r * 0.1}`, 0.5); // snake nose
+  else L(`M${x + r * 0.02} ${y + r * 0.26}q${r * 0.07} ${r * 0.12} ${-r * 0.05} ${r * 0.16}`, 0.45); // nose
   const my = y + r * 0.58;
   if (face === 'happy') { eye(); brow(0, 0); L(`M${x - r * 0.26} ${my - r * 0.04}Q${x} ${my + r * 0.2} ${x + r * 0.26} ${my - r * 0.04}`); }
   else if (face === 'laugh') {
@@ -332,9 +354,9 @@ function faceArt(head, c, r, face, look) {
   else if (face === 'scared') { eye(true); brow(-r * 0.14, -r * 0.02); L(`M${x - r * 0.24} ${my + r * 0.05}q${r * 0.06} ${-r * 0.08} ${r * 0.12} 0t${r * 0.12} 0t${r * 0.12} 0`, 0.5); }
   if (look.features.includes('freckles')) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) D(ell(x + s * (r * 0.42 + i * r * 0.09), y + r * 0.36 + (i % 2) * r * 0.06, r * 0.025));
 }
-function beard(art, c, r) {
+function beard(art, c, r, long = false) {
   const [x, y] = c;
-  const outer = smooth([[x - r * 0.9, y + r * 0.05], [x - r * 0.82, y + r * 0.6], [x - r * 0.4, y + r * 1.05], [x, y + r * 1.2], [x + r * 0.4, y + r * 1.05], [x + r * 0.82, y + r * 0.6], [x + r * 0.9, y + r * 0.05], [x + r * 0.62, y + r * 0.42], [x, y + r * 0.38], [x - r * 0.62, y + r * 0.42]], true, 0.5);
+  const outer = long ? smooth([[x - r * 0.92, y + r * 0.05], [x - r * 0.9, y + r * 0.9], [x - r * 0.55, y + r * 2.1], [x, y + r * 2.9], [x + r * 0.55, y + r * 2.1], [x + r * 0.9, y + r * 0.9], [x + r * 0.92, y + r * 0.05], [x + r * 0.62, y + r * 0.42], [x, y + r * 0.38], [x - r * 0.62, y + r * 0.42]], true, 0.5) : smooth([[x - r * 0.9, y + r * 0.05], [x - r * 0.82, y + r * 0.6], [x - r * 0.4, y + r * 1.05], [x, y + r * 1.2], [x + r * 0.4, y + r * 1.05], [x + r * 0.82, y + r * 0.6], [x + r * 0.9, y + r * 0.05], [x + r * 0.62, y + r * 0.42], [x, y + r * 0.38], [x - r * 0.62, y + r * 0.42]], true, 0.5);
   // a hole for the mouth (drawn the other way round so it stays open)
   const hole = `M${x - r * 0.3} ${y + r * 0.58}A${r * 0.3} ${r * 0.15} 0 1 1 ${x + r * 0.3} ${y + r * 0.58}A${r * 0.3} ${r * 0.15} 0 1 1 ${x - r * 0.3} ${y + r * 0.58}Z`;
   art.piece('hair', outer + hole);
@@ -381,12 +403,14 @@ function hairFront(art, style, c, r) {
     }
     case 'side': H(cap([[x + r * 0.9, y - r * 0.05], [x + r * 0.7, y - r * 0.42], [x + r * 0.1, y - r * 0.5], [x - r * 0.3, y - r * 0.72], [x - r * 0.9, y - r * 0.15]], -0.05)).line(`M${x - r * 0.3} ${y - r * 0.72}Q${x - r * 0.25} ${y - R * 0.95} ${x - r * 0.35} ${y - R * 1.05}`, 0.4); break;
     case 'buzz': H(cap([[x + r * 0.9, y - r * 0.3], [x, y - r * 0.6], [x - r * 0.9, y - r * 0.3]], -0.25)); break;
-    case 'bald': for (const s of [-1, 1]) H([[x + s * r * 0.98, y - r * 0.4], [x + s * r * 1.08, y - r * 0.1], [x + s * r * 1.02, y + r * 0.22], [x + s * r * 0.88, y + r * 0.1], [x + s * r * 0.86, y - r * 0.3]]); break;
+    case 'bald': if (art.noTufts) break; for (const s of [-1, 1]) H([[x + s * r * 0.98, y - r * 0.4], [x + s * r * 1.08, y - r * 0.1], [x + s * r * 1.02, y + r * 0.22], [x + s * r * 0.88, y + r * 0.1], [x + s * r * 0.86, y - r * 0.3]]); break;
     default: break;
   }
 }
 function features(art, look, c, r) {
   const [x, y] = c; const R = r * 1.08; const f = look.features || []; const o = look.outfit;
+  if (f.includes('bigeyes')) for (const s of [-1, 1]) art.piece('eyes', ell(x + s * r * 0.38, y + r * 0.05, r * 0.3, r * 0.32)).dot(ell(x + s * r * 0.36, y + r * 0.1, r * 0.11)).line(`M${x + s * r * 0.1} ${y - r * 0.3}Q${x + s * r * 0.4} ${y - r * 0.4} ${x + s * r * 0.66} ${y - r * 0.26}`, 0.4);
+  if (f.includes('scar')) art.line(`M${x - r * 0.02} ${y - r * 0.42}L${x - r * 0.14} ${y - r * 0.3}L${x - r * 0.03} ${y - r * 0.29}L${x - r * 0.15} ${y - r * 0.16}`, 0.8);
   if (f.includes('glasses')) { art.line(ell(x - r * 0.36, y + r * 0.1, r * 0.22, r * 0.2), 0.55).line(ell(x + r * 0.36, y + r * 0.1, r * 0.22, r * 0.2), 0.55).line(`M${x - r * 0.14} ${y + r * 0.06}q${r * 0.14} ${-r * 0.08} ${r * 0.28} 0M${x - r * 0.58} ${y + r * 0.06}L${x - r * 0.92} ${y - r * 0.02}M${x + r * 0.58} ${y + r * 0.06}L${x + r * 0.92} ${y - r * 0.02}`, 0.5); }
   if (o === 'rockstar') { for (const s of [-1, 1]) art.dot(rr(x + s * r * 0.36 - r * 0.2, y - r * 0.02, r * 0.4, r * 0.24, r * 0.1)); art.line(`M${x - r * 0.16} ${y + r * 0.05}h${r * 0.32}`, 0.5); }
   if (o === 'pirate') art.dot(ell(x + r * 0.36, y + r * 0.1, r * 0.17)).line(`M${x - r * 0.9} ${y - r * 0.35}L${x + r * 0.95} ${y + r * 0.2}`, 0.5);

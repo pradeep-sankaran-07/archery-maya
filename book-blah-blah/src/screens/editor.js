@@ -665,7 +665,7 @@ app.register('page', (params) => {
     for (const [role, pose0, face, x, flip] of roles) {
       const who = names[`${role}Id`] || (personById(role).id === role ? role : null); if (!who) continue;
       const pose = sceneTry >= 2 && pose0 === 'stand' ? ['wave', 'point', 'cheer'][sceneTry % 3] : pose0;
-      const pp = makePerson(who, P.x + P.w * fx(x), P.y + P.h * 0.97, kp * (personById(who).body === 'dog' ? 1.15 : 1), 0, { pose, face, outfit: sc.outfit && who !== names.petId ? sc.outfit : 'none', flip: fx(x) > 0.5 });
+      const pp = makePerson(who, P.x + P.w * fx(x), P.y + P.h * 0.97, kp * (personById(who).body === 'dog' ? 1.15 : 1), 0, { pose, face, outfit: sc.outfit && who !== names.petId && !who.startsWith('hp-') && !personById(who).look.outfit ? sc.outfit : 'none', flip: fx(x) > 0.5 });
       page.objects.push(pp); S.stats.people[who] = 1;
     }
     if (nPanels > 1) {

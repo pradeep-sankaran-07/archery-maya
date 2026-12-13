@@ -7,7 +7,7 @@ import { thingById } from '../art/things.js';
 const STOP = new Set(('a an the and or but to in on at of for with is are was were be been it its they them their he she his her him we us our my me i you your up down out then so very too also this that these those there here one some all ' +
   'go goes going went gone get gets got come comes came see sees saw look looks looking find finds found have has had do does did make makes made take takes took ' +
   'ride rides riding play plays playing walk walks walking run runs running eat eats eating read reads reading sit sits sitting meet meets want wants like likes love loves ' +
-  'say says said tell tells told day today night time morning evening big little small new old happy sad together friends friend lots lot').split(' '));
+  'say says said tell tells told fly flies flying day today night time morning evening big little small new old happy sad together friends friend lots lot').split(' '));
 // where it happens: the first match wins, so specific places come first
 const PLACES = [
   [/\blondon\b/, 'city', ['bus-double', 'phone-box'], 'p-london'],
@@ -18,7 +18,7 @@ const PLACES = [
   [/\balps\b|\bswitzerland\b/, 'mountains', ['chalet'], 'p-alps'],
   [/\bpotions?\b|\bcauldron/, 'great-hall', ['cauldron', 'potions'], null, 'wizard'],
   [/\bgreat hall\b|\bfeast\b/, 'great-hall', ['candles'], null, 'wizard'],
-  [/\bhogwarts|\bwizard|\bwitch|\bmagic school|\bharry potter|\bquidditch|\bspells?\b|\bwands?\b|\bbroom/, 'castle-night', ['wand']],
+  [/\bhogwarts|\bharry\b|\bhermione|\bdumbledore|\bhagrid|\bdobby|\bwizard|\bwitch|\bmagic school|\bharry potter|\bquidditch|\bspells?\b|\bwands?\b|\bbroom/, 'castle-night', ['wand']],
   [/\blibrar/, 'library', ['book']],
   [/\bunder ?water\b|\bunder the sea\b|\bdiv(e|es|ing)\b|\bmermaid/, 'underwater', []],
   [/\bspace\b|\brocket|\bplanet|\bastronaut|\bon the moon\b/, 'space', ['rocket']],
@@ -46,7 +46,7 @@ const PLACES = [
   [/\bcity\b|\btown\b|\bstreet|\bbus\b|\btaxi|\bcar\b|\btrain\b/, 'city', []],
   [/\bhome\b|\bhouse\b|\bliving room|\bsofa\b/, 'bedroom', []],
 ];
-const NICK = { dad: 'pradeep', daddy: 'pradeep', papa: 'pradeep', pappa: 'pradeep', mum: 'karen', mummy: 'karen', mom: 'karen', mommy: 'karen', mamma: 'karen', granny: 'paati', grandma: 'paati', grandpa: 'thatha', grandad: 'thatha', dog: 'benji', puppy: 'benji', santa: 'x-santa', headmaster: 'x-wizard', elf: 'x-elf', teacher: 'x-teacher', baby: 'x-baby' };
+const NICK = { dad: 'pradeep', daddy: 'pradeep', papa: 'pradeep', pappa: 'pradeep', mum: 'karen', mummy: 'karen', mom: 'karen', mommy: 'karen', mamma: 'karen', granny: 'paati', grandma: 'paati', grandpa: 'thatha', grandad: 'thatha', dog: 'benji', puppy: 'benji', santa: 'x-santa', headmaster: 'x-wizard', harry: 'hp-harry', hermione: 'hp-hermione', ron: 'hp-ron', ginny: 'hp-ginny', neville: 'hp-neville', luna: 'hp-luna', draco: 'hp-draco', dumbledore: 'hp-dumbledore', mcgonagall: 'hp-mcgonagall', snape: 'hp-snape', hagrid: 'hp-hagrid', voldemort: 'hp-voldemort', dobby: 'hp-dobby', elf: 'x-elf', teacher: 'x-teacher', baby: 'x-baby' };
 const POSE = [[/\bread|\bsit|\beat|\bsleep|\bdraw|\bwrit/, 'sit'], [/\brun|\bplay|\bchase|\brace|\bhurr|\bescape/, 'run'], [/\bdanc|\bjump|\bcheer|\bparty|\bwin|\bcelebrat|\bhooray|\bscore/, 'cheer'], [/\bpoint|\blook|\bfind|\bsee|\bsearch/, 'point'], [/\bhello|\bwave|\bmeet|\bbye/, 'wave']];
 const FACE = [[/\bsad|\bcr(y|ies|ying)|\blost\b|\bmiss/, 'sad'], [/\bscar|\bafraid|\bmonster|\bghost|\bspooky/, 'scared'], [/\bangry|\bcross\b|\bmad\b|\bgrump/, 'angry'], [/\bsurpris|\bwow\b|\bamazing|\bmagic/, 'surprised'], [/\blaugh|\bfunny|\bsilly|\bjoke|\bgiggl/, 'laugh']];
 

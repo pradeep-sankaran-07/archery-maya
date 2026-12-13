@@ -455,3 +455,5 @@ T('winged-ball', 'Golden wing ball', 'magic', 'golden ball wings flying match ca
 T('trunk', 'School trunk', 'magic', 'trunk suitcase case school travel wizard koffert', 230, 160, (a) => {
   a.piece('trunk', rr(10, 40, 210, 114, 10)).line('M10 70H220', 0.6); a.piece('straps', rect(52, 40, 18, 114)); a.piece('straps', rect(160, 40, 18, 114)); a.piece('clasp', rr(102, 58, 26, 26, 4)); a.piece('handle', `M95 40V24Q115 10 135 24V40H127V28Q115 20 103 28V40Z`);
 });
+
+T('hedwig', 'Hedwig', 'magic', 'hedwig owl white snowy owl harry potter post', 130, 160, (a, w, h) => thingById('owl').draw(a, w, h));
