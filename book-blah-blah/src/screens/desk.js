@@ -37,7 +37,7 @@ app.register('desk', () => {
     const books = await allBooks(); const shelf = p.querySelector('#d-shelf');
     if (!books.length) shelf.innerHTML = '<div class="shelf-empty">Your books will stand here.</div>';
     for (const b of books) {
-      const s = el(`<button class="spine ${b.kind}"><b>${esc(b.title)}</b>${b.published ? '<i>★</i>' : ''}</button>`);
+      const s = el(`<button class="spine ${b.kind} ${b.id === S.newReady ? 'new' : ''}"><b>${esc(b.title)}</b>${b.published ? '<i>★</i>' : ''}${b.id === S.newReady ? `<em class="ribbon">${tr('NEW')}</em>` : ''}</button>`);
       s.onclick = () => { sfx('tap'); openBook(b); }; shelf.appendChild(s);
     }
     const last = books.find((b) => b.id === S.lastBook) || books[0];
@@ -47,7 +47,8 @@ app.register('desk', () => {
       const img = pg ? pageImage(pg, last, 240).toDataURL() : '';
       box.innerHTML = `<div class="openbook ${last.kind}"><div class="ob-page">${img ? `<img src="${img}" alt="">` : '<i>📖</i>'}</div><div class="ob-info"><small>${last.kind === 'comic' ? 'Comic book' : 'Drawing book'}</small><b data-notr>${esc(last.title)}</b><button class="btn primary big hot" id="d-keep">${last.published ? 'Read it' : `Keep going: page ${(last.lastPage || 0) + 1}`} ${IC.next}</button></div></div>`;
       box.querySelector('#d-keep').onclick = () => { sfx('tap'); openBook(last); };
-      say(`Welcome back, ${authorName()}! Keep going with ${last.title}, or start a new book.`);
+      const fresh = S.newReady && books.find((x) => x.id === S.newReady);
+      if (fresh) say(`There is a new book on your shelf: ${fresh.title}! Tap it to read it.`); else say(`Welcome back, ${authorName()}! Keep going with ${last.title}, or start a new book.`);
     } else { box.innerHTML = `<div class="hello"><b>Hello, ${esc(authorName())}!</b><p>Make a comic book or a drawing book.</p></div>`; say(`Hello, ${authorName()}! Do you want to make a comic book, or a drawing book?`); }
   })();
   p.querySelector('#d-comic').onclick = async () => { sfx('pick'); if (await homeTip()) app.go('setup', {}); };
@@ -57,7 +58,7 @@ app.register('desk', () => {
   p.querySelector('#d-gear').onclick = () => toast('Grown-ups: hold this button for 2 seconds');
   return {};
 });
-function openBook(b) { if (b.kind === 'comic' && b.published) app.go('read', { bookId: b.id }); else app.go('page', { bookId: b.id, index: Math.min(b.lastPage || 0, Math.max(0, (b.kind === 'comic' ? b.length : b.pages.length + 1) - 1)) }); }
+function openBook(b) { const S = state(); if (S.newReady === b.id) { S.newReady = null; saveState(); } if (b.kind === 'comic' && b.published) app.go('read', { bookId: b.id }); else app.go('page', { bookId: b.id, index: Math.min(b.lastPage || 0, Math.max(0, (b.kind === 'comic' ? b.length : b.pages.length + 1) - 1)) }); }
 /** On iPhone and iPad, books only stay safe in the Home Screen app: say so once, before the first book. */
 function homeTip() {
   const S = state(); const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

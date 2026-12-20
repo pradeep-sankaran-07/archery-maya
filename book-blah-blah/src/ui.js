@@ -59,6 +59,7 @@ export const IC = {
   pose: svg('<circle cx="12" cy="4" r="2"/><path d="M12 6v7M12 13l-4 8M12 13l4 8M5 9l7-1 7-3"/>'),
   shirt: svg('<path d="M8 3 3 7l3 3 2-1v12h8V9l2 1 3-3-5-4c0 2-1.500 3-4 3S8 5 8 3z"/>'),
   lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 'stroke-width="2.6"'),
   more: svg('<circle cx="5" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="19" cy="12" r="1.600" fill="currentColor"/>'),
 };
 

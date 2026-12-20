@@ -442,3 +442,30 @@ body.ed-wide .ed-side { padding-bottom: var(--cap-h); }
 .screen.dim > .langsw { position: absolute; top: calc(10px + var(--sat, 0px)); right: 12px; z-index: 2; }
 .desk-btns { align-items: center; }
 @media (max-width: 600px) { .langsw button { padding: 4px 8px; font-size: 13px; min-height: 44px; } }
+
+/* a new ready-made book on the shelf */
+.spine.new { box-shadow: 0 0 0 4px #ffc94a, 0 0 18px 4px rgba(255,201,74,.75); animation: hot 1.4s infinite; }
+.spine .ribbon { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #ff5a5f; color: #fff; font: 700 12px var(--font); font-style: normal; padding: 2px 6px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+/* narrow phones: the language switch sits under the star and gear, so nothing runs off the edge */
+@media (max-width: 640px) {
+  .desk-btns { flex-wrap: wrap; justify-content: flex-end; max-width: 60%; row-gap: 6px; }
+  .desk-btns .langsw { order: 2; }
+  .desk-btns .tb { width: 48px; height: 48px; font-size: 22px; }
+  .logo h1 { font-size: 40px; }
+}
+
+/* reading in full screen: just the pages */
+.r-exit { display: none; }
+body.read-full #top, body.read-full #caption { display: none !important; }
+body.read-full .reader { position: fixed; inset: 0; z-index: 40; background: #1b130d; }
+body.read-full .reader .r-bar { display: none; }
+body.read-full .reader .spread { padding: calc(6px + var(--sat)) calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal)); }
+body.read-full .spread.one .leaf { width: min(100%, calc((100vh - 12px) * 2 / 3)); width: min(100%, calc((100dvh - 12px) * 2 / 3)); }
+body.read-full .r-side { opacity: .55; background: rgba(255,255,255,.85); } body.read-full .r-side:active { opacity: 1; }
+body.read-full .r-side:disabled { opacity: 0; pointer-events: none; }
+body.read-full .r-exit { display: grid; position: absolute; top: calc(8px + var(--sat)); right: calc(8px + var(--sar)); z-index: 4; opacity: .7; background: rgba(255,255,255,.9); }
+
+/* full screen on a sideways phone: one picture at a time */
+body.read-full .spread.panelview { padding: calc(4px + var(--sat)) calc(64px + var(--sar)) calc(4px + var(--sab)) calc(64px + var(--sal)); }
+body.read-full .spread.panelview .leaf.panel { aspect-ratio: auto; width: auto; height: 100%; max-width: 100%; display: flex; align-items: center; justify-content: center; background: transparent; box-shadow: none; }
+body.read-full .spread.panelview .leaf.panel img { width: auto; height: auto; max-width: 100%; max-height: 100%; background: var(--paper); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
