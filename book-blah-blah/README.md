@@ -26,6 +26,10 @@ It is added once to every player's shelf, next to their own books; it never chan
 
 The Lion King characters (Simba, Nala, Kiara, Kion, Timon, Pumbaa and Rafiki) are in the library too, in their own group on the People shelf, with the six faces and name tags. New things and backdrops for the story: a cave, a phone watch (telefonklokke), a lizard, inside a cave, and Pride Rock.
 
+## Reading in full screen
+
+In the reader, **Full screen** shows only the pages, for reading yourself (nothing is read out). On a tablet held sideways two pages sit side by side; on a phone held sideways it shows one picture at a time, as big as the screen. Tap the right side to go forward and the left side to go back (or swipe, or use the arrows); the × in the corner goes back to the normal reader. Where the browser allows it, the device's own full screen is used too.
+
 ## English and Norwegian
 
 The first page has a small **English / Norsk** switch (also on the "Who are you?" screen). It is not a step, and it is remembered. In Norwegian, everything on screen is in Norwegian, the voice speaks Norwegian (where the device has a Norwegian voice), voice input listens for Norwegian, and story cards, speech lines, captions, sound words and word tiles go onto her pages in Norwegian. Her own ideas work in Norwegian too: "Maya og Lily går på biblioteket" builds the library page. Search finds things by their Norwegian names ("eik", "juletre", "tryllestav"). A book keeps the language it was written in.

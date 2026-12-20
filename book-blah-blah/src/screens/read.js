@@ -4,7 +4,7 @@ import { app } from '../app.js';
 import { state, saveState, bookById, getPage, getAudio } from '../db.js';
 import { el, esc, IC, say, modal, toast, showTop, setHelp, confetti } from '../ui.js';
 import { sfx, speak, hush, playBlob } from '../audio.js';
-import { pageImage, PW, PH, mouthOf } from '../editor/page.js';
+import { pageImage, PW, PH, mouthOf, panels } from '../editor/page.js';
 import { personById } from '../art/people.js';
 import { award, grant, checkTrophies } from '../data/rewards.js';
 import { showStickers } from './common.js';
@@ -18,8 +18,10 @@ app.register('read', (params) => {
   let pages = []; let at = 0; let reading = false; let stop = false;
   const root = el(`<div class="reader"><div class="spread" id="r-spread"></div>
     <button class="tb big r-side l" id="r-prev" aria-label="Back">${IC.back}</button><button class="tb big r-side r" id="r-next" aria-label="Next">${IC.next}</button>
+    <button class="tb big r-exit" id="r-exit" aria-label="Exit full screen">${IC.x}</button>
     <div class="r-bar">
       <button class="btn primary" id="r-read">${IC.read}<span>Read to me</span></button>
+      <button class="btn" id="r-full">${IC.expand}<span>Full screen</span></button>
       <button class="btn" id="r-edit">${IC.pencil}<span>Change</span></button>
       <button class="btn" id="r-share">${IC.share}<span>Send</span></button>
       <button class="btn" id="r-pdf">${IC.book}<span>PDF</span></button>
@@ -37,7 +39,7 @@ app.register('read', (params) => {
   const imgCache = new Map();
   function img(i) { const pg = pages[i]; if (!pg) return ''; if (!imgCache.has(pg.id)) imgCache.set(pg.id, pageImage(pg, book, 900, { number: i }).toDataURL('image/jpeg', 0.9)); return imgCache.get(pg.id); }
   const wide = () => window.innerWidth > window.innerHeight * 1.15 && window.innerWidth > 700;
-  function show(i, dir) {
+  let show = function show(i, dir) {
     at = Math.max(0, Math.min(pages.length - 1, i));
     const two = wide() && at > 0;
     const left = two ? (at % 2 === 1 ? at : at - 1) : at;
@@ -45,13 +47,59 @@ app.register('read', (params) => {
     spread.innerHTML = two ? `<div class="leaf l"><img src="${img(left)}" alt=""></div><div class="leaf r">${pages[left + 1] ? `<img src="${img(left + 1)}" alt="">` : '<div class="blank"></div>'}</div>` : `<div class="leaf single"><img src="${img(at)}" alt=""></div>`;
     void spread.offsetWidth; if (dir) sfx('page');
     root.querySelector('#r-prev').disabled = at === 0; root.querySelector('#r-next').disabled = at >= pages.length - 1;
+  };
+  // a phone turned sideways in full screen: one picture at a time, as big as the screen
+  const panelMode = () => root.classList.contains('full') && window.innerHeight < 520 && window.innerWidth > window.innerHeight;
+  let steps = []; let si = 0;
+  function makeSteps() {
+    steps = [];
+    pages.forEach((pg, i) => {
+      if (!['two', 'three'].includes(pg.layout)) { steps.push({ i }); return; }
+      panels(pg).forEach((P, k) => steps.push({ i, crop: k === 0 ? { x: P.x - 24, y: 24, w: P.w + 48, h: P.y + P.h - 24 + 24 } : { x: P.x - 24, y: P.y - 24, w: P.w + 48, h: P.h + 48 } }));
+    });
   }
-  const next = () => { const two = wide() && at > 0; show(two ? (at % 2 === 1 ? at + 2 : at + 1) : at + 1, 1); };
-  const prev = () => { const two = wide() && at > 1; show(two ? (at % 2 === 1 ? at - 2 : at - 1) : at - 1, -1); };
+  function stepImg(s) {
+    const key = `${pages[s.i].id}|${s.crop ? `${s.crop.x},${s.crop.y}` : 'all'}`;
+    if (!imgCache.has(key)) {
+      if (!s.crop) imgCache.set(key, img(s.i));
+      else { const k = 1.6; const full = pageImage(pages[s.i], book, PW * k, { number: s.i }); const c = document.createElement('canvas'); c.width = s.crop.w * k; c.height = s.crop.h * k; c.getContext('2d').drawImage(full, s.crop.x * k, s.crop.y * k, s.crop.w * k, s.crop.h * k, 0, 0, c.width, c.height); imgCache.set(key, c.toDataURL('image/jpeg', 0.9)); }
+    }
+    return imgCache.get(key);
+  }
+  function showStep(n, dir) {
+    if (!steps.length) makeSteps();
+    si = Math.max(0, Math.min(steps.length - 1, n)); const s = steps[si]; at = s.i;
+    spread.className = `spread one panelview ${dir > 0 ? 'turn-next' : dir < 0 ? 'turn-prev' : ''}`;
+    spread.innerHTML = `<div class="leaf single ${s.crop ? 'panel' : ''}"><img src="${stepImg(s)}" alt=""></div>`;
+    void spread.offsetWidth; if (dir) sfx('page');
+    root.querySelector('#r-prev').disabled = si === 0; root.querySelector('#r-next').disabled = si >= steps.length - 1;
+  }
+  const show0 = show;
+  show = (i, dir) => { if (panelMode()) { if (!steps.length) makeSteps(); const cur = steps[si]; showStep(cur && cur.i === i ? si : steps.findIndex((s) => s.i === Math.max(0, Math.min(pages.length - 1, i))), dir); } else show0(i, dir); };
+  const next = () => { if (panelMode()) { showStep(si + 1, 1); return; } const two = wide() && at > 0; show(two ? (at % 2 === 1 ? at + 2 : at + 1) : at + 1, 1); };
+  const prev = () => { if (panelMode()) { showStep(si - 1, -1); return; } const two = wide() && at > 1; show(two ? (at % 2 === 1 ? at - 2 : at - 1) : at - 1, -1); };
   root.querySelector('#r-next').onclick = () => { stop = true; next(); };
   root.querySelector('#r-prev').onclick = () => { stop = true; prev(); };
-  let sx = 0; spread.addEventListener('pointerdown', (e) => { sx = e.clientX; }); spread.addEventListener('pointerup', (e) => { const d = e.clientX - sx; if (Math.abs(d) > 50) { stop = true; if (d < 0) next(); else prev(); } });
+  let sx = 0; spread.addEventListener('pointerdown', (e) => { sx = e.clientX; }); spread.addEventListener('pointerup', (e) => { const d = e.clientX - sx; if (Math.abs(d) > 50) { stop = true; if (d < 0) next(); else prev(); } else if (root.classList.contains('full') && Math.abs(d) < 12) { const w = window.innerWidth; if (e.clientX > w * 0.62) { stop = true; next(); } else if (e.clientX < w * 0.38) { stop = true; prev(); } } }); // in full screen a tap on the right turns forward, on the left back
   root.querySelector('#r-read').onclick = () => readAloud();
+  // full screen: only the pages, as big as the screen allows (the device's own full screen where the browser has it)
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function fullOn() {
+    sfx('tap'); stop = true; hush(); document.body.classList.add('read-full'); root.classList.add('full'); // for reading yourself: nothing is read out
+    const d = document.documentElement; const req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (req) { try { const r = req.call(d); if (r && r.catch) r.catch(() => {}); } catch { /* not allowed here: the game's own full screen is enough */ } }
+    setTimeout(() => show(at, 0), 120);
+  }
+  function fullOff() {
+    if (!root.classList.contains('full')) return;
+    document.body.classList.remove('read-full'); root.classList.remove('full');
+    if (fsEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch { /* ignore */ } }
+    setTimeout(() => show(at, 0), 120);
+  }
+  root.querySelector('#r-full').onclick = fullOn;
+  root.querySelector('#r-exit').onclick = () => { sfx('tap'); fullOff(); };
+  const onFs = () => { if (!fsEl() && root.classList.contains('full')) fullOff(); };
+  document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
   root.querySelector('#r-edit').onclick = () => { sfx('tap'); hush(); const pg = pages[at]; if (!pg || pg.layout === 'end') { app.go('page', { bookId: book.id, index: 0 }); return; } if (pg.layout === 'cover') app.go('page', { bookId: book.id, cover: true }); else app.go('page', { bookId: book.id, index: Math.max(0, book.pages.indexOf(pg.id)) }); };
   root.querySelector('#r-share').onclick = () => share();
   root.querySelector('#r-print').onclick = () => printBook();
@@ -99,5 +147,5 @@ app.register('read', (params) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   window.__reader = { get at() { return at; }, get n() { return pages.length; } };
   void PW; void PH; void mouthOf;
-  return { resize() { show(at, 0); }, destroy() { stop = true; hush(); delete window.__reader; } };
+  return { resize() { show(at, 0); }, key(e) { if (e.key === 'ArrowRight') { stop = true; next(); } else if (e.key === 'ArrowLeft') { stop = true; prev(); } }, destroy() { stop = true; hush(); fullOff(); document.removeEventListener('fullscreenchange', onFs); document.removeEventListener('webkitfullscreenchange', onFs); delete window.__reader; } };
 });

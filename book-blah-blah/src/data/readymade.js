@@ -6,7 +6,7 @@
 import { newPage, panels, makePerson, makeThing, makeScene, sizeFor, mouthOf, boxOf, artOf, matrixOf } from '../editor/page.js';
 import { layoutBubble } from '../editor/bubbles.js';
 import { thingById } from '../art/things.js';
-import { saveBook, savePage, uid, flush, state, saveState, allBooks } from '../db.js';
+import { saveBook, savePage, uid, flush, state, saveState, allBooks, getPage } from '../db.js';
 import { isNb } from '../i18n/index.js';
 
 // One page: layout, narration, and panels. In a panel:
@@ -16,6 +16,8 @@ import { isNb } from '../i18n/index.js';
 const t = (en, nb) => ({ en, nb });
 export const LIONKING = {
   id: 'lionking',
+  // version 2: the school is Mellom-nes Skole. Older copies on a shelf get these words fixed (and nothing else).
+  version: 2, fixes: [['Mellon-nes skole', 'Mellom-nes Skole']],
   title: t('Maya in the Pride Lands', 'Maya i Løvenes rike'),
   author: 'Maya',
   cast: { hero: 'maya', friend: 'celine', pet: null },
@@ -23,7 +25,7 @@ export const LIONKING = {
   cover: { bg: 'pride-rock', people: [['lk-timon', 0.12, 'wave', 'laugh', false, 1.1], ['lk-simba', 0.72, 'stand', 'happy', true, 0.9], ['maya', 0.42, 'cheer', 'laugh', false, 1.05], ['lk-pumbaa', 0.86, 'stand', 'laugh', true, 0.8]] },
   end: { bg: 'pride-rock', people: [['celine', 0.14, 'wave', 'laugh', false, 0.9], ['maya', 0.32, 'wave', 'laugh', false, 0.9], ['lk-simba', 0.56, 'stand', 'laugh', true, 0.8], ['lk-timon', 0.76, 'wave', 'laugh', true, 0.9], ['lk-pumbaa', 0.88, 'stand', 'laugh', true, 0.7]] },
   pages: [
-    { layout: 'two', narr: t('One day, Maya and Celine were walking home from Mellon-nes skole. It was dark.', 'En dag gikk Maya og Celine hjem fra Mellon-nes skole. Det var mørkt.'),
+    { layout: 'two', narr: t('One day, Maya and Celine were walking home from Mellom-nes Skole. It was dark.', 'En dag gikk Maya og Celine hjem fra Mellom-nes Skole. Det var mørkt.'),
       panels: [
         { bg: 'night', things: [['school', 0.14, 0.9]], people: [['celine', 0.42, 'stand', 'scared'], ['maya', 0.72, 'point', 'happy', true]],
           say: [['celine', t('It\'s so dark today!', 'Det er så mørkt i dag!')], ['maya', t('Let\'s take a different way home!', 'Vi tar en annen vei hjem!')]] },
@@ -183,7 +185,7 @@ function placeBubble(page, b, speaker, want = null) {
 export function buildBook(spec, lang = isNb() ? 'nb' : 'en') {
   const L = (v) => (v && typeof v === 'object' ? v[lang] || v.en : v || '');
   const now = Date.now();
-  const book = { id: uid('b'), kind: 'comic', title: L(spec.title), story: 'own', world: spec.world, castIds: { ...spec.cast }, length: spec.pages.length, pages: [], cast: {}, thingColours: {}, paper: 'plain', authorName: spec.author, created: now, updated: now, lastPage: 0, sequelOf: null, usedCards: [], published: now, readyMade: spec.id, lang };
+  const book = { id: uid('b'), kind: 'comic', title: L(spec.title), story: 'own', world: spec.world, castIds: { ...spec.cast }, length: spec.pages.length, pages: [], cast: {}, thingColours: {}, paper: 'plain', authorName: spec.author, created: now, updated: now, lastPage: 0, sequelOf: null, usedCards: [], published: now, readyMade: spec.id, rmVersion: spec.version || 1, lang };
   const out = [];
   const fillPanel = (page, pi, pn) => {
     const P = panels(page)[pi];
@@ -237,11 +239,23 @@ export async function addReadyMade({ force = false, only = null } = {}) {
   const S = state(); S.readyMade = S.readyMade || {};
   const books = await allBooks(); const added = [];
   for (const spec of READY) {
+    // fix the words in an older copy of this book (only its text: any colouring stays)
+    for (const b of books.filter((x) => x.readyMade === spec.id && (x.rmVersion || 1) < (spec.version || 1))) {
+      const fix = (t) => (typeof t === 'string' ? (spec.fixes || []).reduce((a, [from, to]) => a.split(from).join(to), t) : t);
+      for (const id of [b.cover, ...(b.pages || []), b.endPage].filter(Boolean)) {
+        const pg = await getPage(id); if (!pg) continue;
+        if (pg.narration) pg.narration.text = fix(pg.narration.text);
+        if (pg.plan) { pg.plan.text = fix(pg.plan.text); if (pg.plan.card) { pg.plan.card.text = fix(pg.plan.card.text); pg.plan.card.narr = fix(pg.plan.card.narr); } }
+        for (const o of pg.objects || []) if (o.t === 'bubble') o.text = fix(o.text);
+        savePage(pg);
+      }
+      const keep = b.updated; b.rmVersion = spec.version; saveBook(b); b.updated = keep;
+    }
     if (only && spec.id !== only) continue;
     if (!force && (S.readyMade[spec.id] || books.some((b) => b.readyMade === spec.id))) { S.readyMade[spec.id] = S.readyMade[spec.id] || 1; continue; }
     const { book, pages } = buildBook(spec);
     for (const p of pages) savePage(p);
-    saveBook(book); S.readyMade[spec.id] = book.id; added.push(book);
+    saveBook(book); S.readyMade[spec.id] = book.id; S.newReady = book.id; added.push(book);
   }
   saveState(); await flush();
   return added;
