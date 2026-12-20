@@ -71,6 +71,10 @@ export function voiceFor(person) {
   const i = [...person.id].reduce((a, c) => a + c.charCodeAt(0), 0);
   const v = voices.length > 1 ? voices[i % voices.length] : guideVoice();
   if (person.body === 'dog') return { voice: v, pitch: 1.6, rate: 1.1 };
+  if (person.body === 'cub' || person.body === 'cubm' || person.body === 'meerkat') return { voice: v, pitch: 1.4, rate: 1.08 };
+  if (person.body === 'warthog') return { voice: v, pitch: 0.7, rate: 0.95 };
+  if (person.body === 'baboon') return { voice: v, pitch: 0.8, rate: 0.85 };
+  if (person.body === 'lion' || person.body === 'lioness') return { voice: v, pitch: 0.8, rate: 0.92 };
   if (person.body === 'kid' || person.body === 'baby') return { voice: v, pitch: 1.3 + (i % 3) * 0.08, rate: 1.0 };
   if (person.body === 'elder') return { voice: v, pitch: 0.85, rate: 0.85 };
   return { voice: v, pitch: 0.9 + (i % 3) * 0.06, rate: 0.95 };

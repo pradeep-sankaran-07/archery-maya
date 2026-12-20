@@ -457,3 +457,19 @@ T('trunk', 'School trunk', 'magic', 'trunk suitcase case school travel wizard ko
 });
 
 T('hedwig', 'Hedwig', 'magic', 'hedwig owl white snowy owl harry potter post', 130, 160, (a, w, h) => thingById('owl').draw(a, w, h));
+
+// ── for the Lion King story ──
+T('cave', 'Cave', 'nature', 'cave rock hole tunnel dark mountain hule grotte', 420, 300, (a, w, h) => {
+  a.piece('rock', `M10 ${h - 4}Q20 120 120 60Q210 10 300 50Q400 100 410 ${h - 4}Z`).line('M90 110l30 20M300 90l-24 26M350 180l-30 10M60 200l26 -8', 0.4);
+  a.piece('dark', `M130 ${h - 4}V180Q130 110 210 110Q290 110 290 180V${h - 4}Z`);
+  for (const [x, y, r] of [[40, h - 20, 22], [380, h - 16, 18], [110, h - 10, 14]]) a.piece('stones', ell(x, y, r * 1.3, r));
+});
+T('phone-watch', 'Phone watch', 'home', 'watch phone smartwatch telefonklokke klokke call ring', 140, 200, (a, w, h) => {
+  a.piece('strap', rr(44, 4, 52, 192, 18)); a.piece('case', rr(16, 46, 108, 108, 26)); a.piece('screen', rr(30, 60, 80, 80, 14));
+  a.piece('button', rr(122, 84, 12, 30, 5)); a.line('M58 112q12 -16 24 0M62 96a10 10 0 1 1 16 0', 0.5);
+});
+T('lizard', 'Lizard', 'animals', 'lizard gecko wall reptile øgle firfisle', 240, 110, (a, w, h) => {
+  a.piece('lizard', `M16 64Q40 40 90 46Q130 50 160 44Q200 36 226 50Q236 60 222 70Q190 80 160 74Q120 70 90 76Q50 84 16 64Z`).dot(ell(206, 52, 4));
+  for (const [x, d] of [[120, -1], [170, -1], [120, 1], [170, 1]]) a.piece('lizard', limb([[x, 60], [x - 14, 60 + d * 26], [x - 4, 60 + d * 40]], [6, 5, 4]));
+  a.piece('lizard', limb([[20, 64], [4, 80], [10, 100]], [6, 4, 3]));
+});

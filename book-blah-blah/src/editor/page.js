@@ -56,6 +56,7 @@ export function fillsOf(o, book) {
 export function mouthOf(o, page) {
   if (!o) return null;
   if (o.t !== 'person') { const a = artOf(o, page); if (!a) return [o.x, o.y]; const p = matrixOf(o, page).transformPoint(new DOMPoint(a.w / 2, a.h * 0.25)); return [p.x, p.y]; }
+  const art = artOf(o, page); if (art && art.mouth) { const p = matrixOf(o, page).transformPoint(new DOMPoint(art.mouth[0], art.mouth[1])); return [p.x, p.y]; }
   const P = personById(o.who); const b = personBox(P.body);
   const local = P.body === 'dog' ? [b.w * 0.86, b.h * (o.pose === 'sit' ? 0.32 : 0.42)] : [b.w / 2, b.h * (P.body === 'kid' ? 0.26 : P.body === 'baby' ? 0.3 : 0.18)];
   const p = matrixOf(o, page).transformPoint(new DOMPoint(local[0], local[1])); return [p.x, p.y];

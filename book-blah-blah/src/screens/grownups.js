@@ -5,6 +5,7 @@ import { state, saveState, allBooks, getPage, deleteBook, store, saveBook, saveP
 import { el, esc, IC, say, modal, toast, showTop, setHelp, holdButton } from '../ui.js';
 import { sfx, hush } from '../audio.js';
 import { exportPDF } from './bookpdf.js';
+import { addReadyMade } from '../data/readymade.js';
 
 app.register('grownups', () => {
   const S = state(); showTop({ title: 'Grown-up corner' }); setHelp(null); hush();
@@ -16,6 +17,7 @@ app.register('grownups', () => {
       <div class="gu-card"><h3>Back up</h3><p class="hint">Books are saved in this browser only. A backup file keeps them safe, and lets you move them to another phone, tablet or computer.</p><div class="row gap wrap"><button class="btn" id="gu-backup">${IC.share}<span>Back up all books</span></button><label class="btn" for="gu-file">${IC.book}<span>Open a backup or book file</span></label><input type="file" id="gu-file" accept=".json,.book,application/json" hidden></div></div>
       <div class="gu-card"><h3>Sound</h3><div class="row gap"><button class="btn ${S.settings.voice ? 'on' : ''}" id="gu-voice">Voice ${S.settings.voice ? 'on' : 'off'}</button><button class="btn ${S.settings.sound ? 'on' : ''}" id="gu-sound">Sounds ${S.settings.sound ? 'on' : 'off'}</button></div></div>
       <div class="gu-card"><h3>iPhone and iPad</h3><p class="hint">Safari may clear a website's data after a week without a visit. Add the game to the Home Screen (Share, then Add to Home Screen) and play from there. Books made in Safari are not visible in the Home Screen app: move them with a book file.</p></div>
+      <div class="gu-card"><h3>Ready-made books</h3><p class="hint">Books that come with the game, like Maya in the Pride Lands. They are added next to your own books and never change them.</p><button class="btn" id="gu-ready">${IC.book}<span>Add Maya in the Pride Lands again</span></button></div>
       <div class="gu-card"><h3>Who is playing</h3><button class="btn" id="gu-who">Change the author</button></div>`;
     p.querySelectorAll('[data-del]').forEach((b) => holdButton(b, 1500, async () => { const bk = books.find((x) => x.id === b.dataset.del); await deleteBook(bk); sfx('whoosh'); toast(`Deleted ${bk.title}`); render(); }));
     p.querySelectorAll('[data-pdf]').forEach((b) => { b.onclick = () => exportPDF(books.find((x) => x.id === b.dataset.pdf)); });
@@ -25,6 +27,7 @@ app.register('grownups', () => {
     p.querySelector('#gu-voice').onclick = () => { S.settings.voice = !S.settings.voice; saveState(); render(); };
     p.querySelector('#gu-sound').onclick = () => { S.settings.sound = !S.settings.sound; saveState(); render(); };
     p.querySelector('#gu-who').onclick = () => app.go('who');
+    p.querySelector('#gu-ready').onclick = async () => { const added = await addReadyMade({ force: true, only: 'lionking' }); sfx('good'); toast(added.length ? `Added ${added[0].title}` : 'Done'); render(); };
   }
   render();
   return {};

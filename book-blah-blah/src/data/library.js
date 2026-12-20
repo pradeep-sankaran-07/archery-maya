@@ -27,7 +27,7 @@ export const CATS = [
 
 // ── worlds, bucketed ──────────────────────────────────────────
 const FILM = {
-  lionking: { scenes: ['savanna'], things: ['lion', 'tree-acacia', 'pride-rock', 'elephant', 'giraffe', 'monkey', 'butterfly', 'bird'], outfits: ['explorer'] },
+  lionking: { scenes: ['pride-rock', 'savanna', 'cave'], things: ['pride-rock', 'tree-acacia', 'cave', 'lizard', 'lion', 'elephant', 'giraffe', 'monkey', 'butterfly', 'bird', 'tree-baobab'], outfits: ['explorer'] },
   mufasa: { scenes: ['jungle', 'mountains'], things: ['tree-baobab', 'waterfall', 'lion', 'elephant', 'butterfly', 'mountain', 'rock'] },
   showman: { scenes: ['circus'], things: ['circus-tent', 'podium', 'trapeze', 'elephant', 'popcorn', 'ticket', 'cage', 'spotlight', 'candy', 'balloons'], outfits: ['ringmaster'] },
   aladdin: { scenes: ['desert'], things: ['palace', 'lamp-magic', 'carpet', 'camel', 'tree-palm', 'market-stall', 'vase', 'monkey', 'tiger', 'parrot'], outfits: ['vest'] },
@@ -130,7 +130,7 @@ const NORSK = {
   løve: 'lion', apekatt: 'monkey', elefant: 'elephant', bjørn: 'bear', kanin: 'rabbit', frosk: 'frog', pingvin: 'penguin', sommerfugl: 'butterfly', ugle: 'owl', and: 'duck', høne: 'chicken', mamma: 'grown-ups', pappa: 'grown-ups', venn: 'kids',
 };
 const ALIAS = {
-  greg: 'diary', gregory: 'diary', wimpy: 'diary', heffley: 'diary', rowley: 'diary', simba: 'lion king', nala: 'lion king', pumbaa: 'lion king', timon: 'lion king', scar: 'lion king', rafiki: 'monkey',
+  greg: 'diary', gregory: 'diary', wimpy: 'diary', heffley: 'diary', rowley: 'diary', scar: 'lion king',
   genie: 'magic lamp', jasmine: 'princess', abu: 'monkey', rajah: 'tiger', iago: 'parrot', barnum: 'ringmaster', showman: 'greatest showman', circus: 'circus', ducks: 'mighty ducks', hockey: 'hockey', jack: 'rock', dewey: 'rock',
   potter: 'harry', hogwarts: 'wizard castle', weasley: 'ron ginny', granger: 'hermione', malfoy: 'draco', albus: 'dumbledore', severus: 'snape', rubeus: 'hagrid', longbottom: 'neville', lovegood: 'luna', quidditch: 'broom wings', snitch: 'golden wing', gryffindor: 'wizard', slytherin: 'wizard', hufflepuff: 'wizard', ravenclaw: 'wizard', muggle: 'wizard', witch: 'wizard', wizards: 'wizard', wands: 'wand', spells: 'spell', potions: 'potion', brooms: 'broom', broomstick: 'broom',
   claus: 'santa', rudolph: 'reindeer', xmas: 'christmas', 'father': 'santa', elves: 'elf', presents: 'present', gifts: 'present', gift: 'present',

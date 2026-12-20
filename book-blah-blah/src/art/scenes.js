@@ -240,3 +240,19 @@ S('castle-night', 'Wizard school', 'wizard magic school castle night lake mounta
   a.piece('castle', rect(cx - w * 0.2, base - h * 0.1, w * 0.4, h * 0.1));
   a.piece('lake', `M0 ${h * 0.7}Q${w * 0.5} ${h * 0.68} ${w} ${h * 0.7}V${h}H0Z`).line(`M${w * 0.1} ${h * 0.8}h${w * 0.12}M${w * 0.5} ${h * 0.86}h${w * 0.16}M${w * 0.3} ${h * 0.93}h${w * 0.1}`, 0.4);
 });
+S('cave', 'Inside a cave', 'cave tunnel dark rock inside hule grotte', (a, w, h) => {
+  a.piece('light', rect(0, 0, w, h), { weight: 0.01 });
+  a.piece('rock', `M0 0H${w}V${h}H0Z M${w * 0.5 + w * 0.22} ${h * 0.86}V${h * 0.42}Q${w * 0.5} ${h * 0.12} ${w * 0.5 - w * 0.22} ${h * 0.42}V${h * 0.86}Z`);
+  const r = rng(3); const sp = a.piece('rock2', `M0 ${h}V${h * 0.84}Q${w * 0.3} ${h * 0.8} ${w * 0.5} ${h * 0.86}Q${w * 0.7} ${h * 0.8} ${w} ${h * 0.84}V${h}Z`);
+  for (let i = 0; i < 9; i++) sp.dot(ell(r() * w, h * (0.88 + r() * 0.1), 3 + r() * 4, 2 + r() * 2));
+  for (const x of [0.12, 0.24, 0.8, 0.9]) a.piece('rock2', poly([[w * x - 16, 0], [w * x + 16, 0], [w * x, h * (0.1 + (x * 7 % 0.08))]]));
+  a.piece('ground', `M${w * 0.28} ${h * 0.86}L${w * 0.72} ${h * 0.86}L${w * 0.6} ${h * 0.6}L${w * 0.4} ${h * 0.6}Z`);
+});
+S('pride-rock', 'Pride Rock', 'pride rock pride lands lion king savanna africa', (a, w, h) => {
+  const gy = h * 0.74; a.piece('sky', rect(0, 0, w, gy), { weight: 0.01 });
+  a.piece('sun', ell(w * 0.2, h * 0.2, Math.min(w, h) * 0.08));
+  a.piece('hills', `M0 ${gy}Q${w * 0.25} ${gy - h * 0.12} ${w * 0.5} ${gy - h * 0.04}Q${w * 0.7} ${gy - h * 0.1} ${w} ${gy - h * 0.02}V${gy}Z`);
+  a.piece('rock', `M${w * 0.52} ${gy}L${w * 0.56} ${h * 0.4}L${w * 0.66} ${h * 0.3}L${w * 1.0} ${h * 0.26}V${gy}Z`).line(`M${w * 0.62} ${h * 0.5}l${w * 0.08} ${h * 0.06}M${w * 0.8} ${h * 0.4}l${w * 0.06} ${h * 0.1}`, 0.4);
+  a.piece('ledge', `M${w * 0.5} ${h * 0.3}L${w * 0.86} ${h * 0.27}L${w * 0.88} ${h * 0.32}L${w * 0.54} ${h * 0.35}Z`);
+  a.piece('ground', rect(0, gy, w, h - gy)).line(Array.from({ length: 10 }, (_, i) => `M${(i + 0.3) * w / 10} ${gy + 20 + (i % 3) * 30}l8 -14l8 14`).join(''), 0.35);
+});

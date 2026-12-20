@@ -19,7 +19,7 @@ export function showStickers(ids) {
 /** A head-and-shoulders portrait of a family member. */
 export function faceURL(id, size = 96) {
   const art = personArt({ id, pose: 'stand', face: 'happy' }); const P = personById(id);
-  const crop = P.body === 'dog' ? { x: art.w * 0.42, y: art.h * 0.02, w: art.w * 0.58, h: art.w * 0.58 } : { x: art.w * 0.14, y: 0, w: art.w * 0.72, h: art.w * 0.72 };
+  const crop = art.faceBox ? art.faceBox : P.body === 'dog' ? { x: art.w * 0.42, y: art.h * 0.02, w: art.w * 0.58, h: art.w * 0.58 } : { x: art.w * 0.14, y: 0, w: art.w * 0.72, h: art.w * 0.72 };
   return thumbURL(`face:${id}`, art, size, { crop, inkScale: 0.9 });
 }
 /** A grid of family members to pick from. Resolves with an id (or null). */
