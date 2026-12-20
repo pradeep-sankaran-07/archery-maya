@@ -18,6 +18,14 @@ Play: https://pradeep-sankaran-07.github.io/archery-maya/book-blah-blah/
   At the end she makes the cover and presses Publish. The book gets reviews from the family and can be read aloud, sent or printed. "Part 2" starts a sequel with the same coloured cast.
 - **Drawing book (blue).** 100 pages, no story. The same library and crayons, with a pencil, a ruler that snaps straight, and an idea button.
 
+## Ready-made book: Maya in the Pride Lands
+
+The game comes with one finished comic, **Maya in the Pride Lands** (Maya's own story): walking home from Mellon-nes skole in the dark with Celine, a cave, Timon and Pumbaa who think she is a monkey in clothes, Simba and his "who man", Kiara and Kion, the TV on the wall, Rafiki, and Mommy calling her telefonklokka. It has 17 pages, each with one or two big pictures and large lettering so it reads well on a tablet or a phone, plus a cover and The End. Speech bubbles are placed automatically so they never cover a face or a character. Everything is black and white so it can be coloured in (open it, then tap Change on any page).
+
+It is added once to every player's shelf, next to their own books; it never changes or replaces them. If it is deleted it does not come back by itself; the grown-up corner has a button to add it again. It is written in the player's language (English or Norwegian) when it is added. The story is data in `src/data/readymade.js`, built from the game's own backdrops, people, things and bubbles, so more ready-made books can be added the same way.
+
+The Lion King characters (Simba, Nala, Kiara, Kion, Timon, Pumbaa and Rafiki) are in the library too, in their own group on the People shelf, with the six faces and name tags. New things and backdrops for the story: a cave, a phone watch (telefonklokke), a lizard, inside a cave, and Pride Rock.
+
 ## English and Norwegian
 
 The first page has a small **English / Norsk** switch (also on the "Who are you?" screen). It is not a step, and it is remembered. In Norwegian, everything on screen is in Norwegian, the voice speaks Norwegian (where the device has a Norwegian voice), voice input listens for Norwegian, and story cards, speech lines, captions, sound words and word tiles go onto her pages in Norwegian. Her own ideas work in Norwegian too: "Maya og Lily går på biblioteket" builds the library page. Search finds things by their Norwegian names ("eik", "juletre", "tryllestav"). A book keeps the language it was written in.

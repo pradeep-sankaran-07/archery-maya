@@ -20,11 +20,14 @@ function lines(ctx, text, maxW) {
 export function layoutBubble(b) {
   const ctx = m();
   if (b.style === 'sfx') { const size = 92 * (b.s || 1); ctx.font = `${size}px Bangers, Impact, sans-serif`; const w = ctx.measureText(b.text).width + 40; return { w, h: size * 1.15, lines: [b.text], size }; }
-  const size = b.style === 'caption' ? 30 : b.style === 'whisper' ? 28 : 33; ctx.font = FONT(size);
-  const maxW = b.style === 'caption' ? 420 : 300; const ls = lines(ctx, b.text, maxW);
+  const k = b.k || 1; // bigger lettering (the ready-made books use it, for reading on a phone)
+  const size = (b.style === 'caption' ? 30 : b.style === 'whisper' ? 28 : 33) * k; ctx.font = FONT(size);
+  const maxW = (b.style === 'caption' ? 420 : 300) * Math.min(k, 1.05) * (b.wide ? 1.4 : 1); const ls = lines(ctx, b.text, maxW);
   const tw = Math.max(...ls.map((l) => ctx.measureText(l).width), 60); const th = ls.length * size * 1.15;
-  const pad = b.style === 'caption' ? [22, 14] : b.style === 'shout' ? [56, 44] : b.style === 'think' ? [52, 40] : [42, 30];
-  return { w: tw + pad[0] * 2, h: th + pad[1] * 2, lines: ls, size };
+  const pad = (b.style === 'caption' ? [22, 14] : b.style === 'shout' ? [56, 44] : b.style === 'think' ? [52, 40] : [42, 30]).map((v) => v * Math.min(k, 1.1));
+  // big oval bubbles need extra room so the corners of the words stay inside the oval
+  const oval = k > 1 && b.style !== 'caption' ? [1.14, 1.1] : [1, 1];
+  return { w: tw * oval[0] + pad[0] * 2, h: th * oval[1] + pad[1] * 2, lines: ls, size };
 }
 function tailPoint(b, L, target) {
   // the point on the bubble's edge facing the speaker

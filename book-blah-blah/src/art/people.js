@@ -3,6 +3,7 @@
 // a feature, clothes) so they can be told apart without any colour.
 import { Art, ell, rr, rect, poly, smooth, blob, limb } from './lineart.js';
 import { CHARACTERS } from '../../../src/config.js';
+import { ANIMALS } from './animals.js';
 
 export const POSES = [
   { id: 'stand', name: 'Stand' }, { id: 'wave', name: 'Wave' }, { id: 'point', name: 'Point' },
@@ -73,6 +74,14 @@ export const EXTRAS = [
   { id: 'hp-hagrid', name: 'Hagrid', body: 'giant', tags: 'hagrid rubeus giant keeper wizard hogwarts beard big', look: { hair: 'curly', features: ['longbeard'], top: 'jacket', bottom: 'trousers' }, colours: { hair: '#3b2616', top: '#6b4a2b', bottom: '#4a3a2a' } },
   { id: 'hp-voldemort', name: 'Voldemort', body: 'adult', tags: 'voldemort dark lord he who must not be named wizard baddie', look: { hair: 'bald', features: ['nohair', 'nonose'], top: 'robe', bottom: 'trousers' }, colours: { top: '#141414', skin: '#e9e6df' } },
   { id: 'hp-dobby', name: 'Dobby', body: 'baby', tags: 'dobby house elf free sock wizard hogwarts', look: { hair: 'bald', features: ['nohair', 'bigears', 'bigeyes'], top: 'dress' }, colours: { skin: '#c9c4a8', top: '#efe9da', eyes: '#3a8a4a' } },
+  // The Lion King (for Maya's own books)
+  { id: 'lk-simba', name: 'Simba', body: 'lion', tags: 'simba lion king pride lands pride rock lion king', look: {}, colours: { fur: '#e3a64a', mane: '#a8442a', tuft: '#a8442a', muzzle: '#f2d49a', nose: '#6b3b2a' } },
+  { id: 'lk-nala', name: 'Nala', body: 'lioness', tags: 'nala lioness queen pride lands lion king', look: {}, colours: { fur: '#e8c27a', tuft: '#a8442a', muzzle: '#f6e2b8', nose: '#8a4a3a' } },
+  { id: 'lk-kiara', name: 'Kiara', body: 'cub', tags: 'kiara cub princess pride lands lion king', look: {}, colours: { fur: '#efc778', tuft: '#c98a3c', muzzle: '#f8e6c0', nose: '#c46a5a' } },
+  { id: 'lk-kion', name: 'Kion', body: 'cubm', tags: 'kion cub lion guard pride lands lion king', look: {}, colours: { fur: '#dd8c3a', mane: '#a8442a', tuft: '#a8442a', muzzle: '#f2d49a', nose: '#6b3b2a' } },
+  { id: 'lk-timon', name: 'Timon', body: 'meerkat', tags: 'timon meerkat hakuna matata pride lands lion king', look: {}, colours: { fur: '#d9b27c', belly: '#f2deb2', patch: '#7a5230' } },
+  { id: 'lk-pumbaa', name: 'Pumbaa', body: 'warthog', tags: 'pumbaa warthog pig hakuna matata pride lands lion king', look: {}, colours: { fur: '#b8693e', mane: '#5a2e1c', snout: '#e0a08a', tusks: '#f6f0dc', hooves: '#4a3a30' } },
+  { id: 'lk-rafiki', name: 'Rafiki', body: 'baboon', tags: 'rafiki baboon monkey mandrill wise pride lands lion king', look: {}, colours: { fur: '#9b9a96', belly: '#d8d4c8', beard: '#f4f2ea', muzzle: '#f0cfa8', stick: '#8a5a2b', gourds: '#e0b84a' } },
   { id: 'x-santa', name: 'Santa', body: 'adult', tags: 'santa claus father christmas julenisse jul christmas', look: { hair: 'bald', features: ['beard', 'moustache'], top: 'santa', bottom: 'trousers', outfit: 'santa' } },
   { id: 'x-elf', name: 'Elf', body: 'kid', tags: 'elf helper christmas jul', look: { hair: 'short', features: ['freckles'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
   { id: 'x-nisse', name: 'Nisse', body: 'kid', tags: 'nisse norway gnome christmas jul', look: { hair: 'bald', features: ['beard'], top: 'elf', bottom: 'trousers', outfit: 'elf' } },
@@ -104,7 +113,7 @@ export function allPeople() {
     body: c.isPet ? 'dog' : c.isElder ? 'elder' : c.isAdult ? 'adult' : 'kid',
     look: LOOKS[c.id] || defaultLook(c), hint: c,
   }));
-  return [...fam, ...EXTRAS.map((x) => ({ group: x.id.startsWith('hp-') ? 'Harry Potter' : 'Extras', ...x }))];
+  return [...fam, ...EXTRAS.map((x) => ({ group: x.id.startsWith('hp-') ? 'Harry Potter' : x.id.startsWith('lk-') ? 'Lion King' : 'Extras', ...x }))];
 }
 function defaultLook(c) { return { hair: c.isElder ? 'greybun' : c.isAdult ? 'side' : 'short', features: [], top: 'tee', bottom: 'trousers' }; }
 export const personById = (id) => allPeople().find((p) => p.id === id) || allPeople()[0];
@@ -145,6 +154,7 @@ const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** Box every person fits in, whatever the pose (so poses can be swapped in place). */
 export function personBox(body) {
   if (body === 'dog') return { w: 230, h: 200 };
+  if (ANIMALS[body]) return { w: Math.round(ANIMALS[body].box.w), h: Math.round(ANIMALS[body].box.h) };
   const B = BODY[body] || BODY.kid; return { w: Math.round(B.H * 0.86), h: Math.round(B.H * 1.13) };
 }
 
@@ -155,6 +165,7 @@ export function personBox(body) {
 export function personArt(o) {
   const P = typeof o.id === 'object' ? o.id : personById(o.id);
   if (P.body === 'dog') return dogArt(o);
+  if (ANIMALS[P.body]) return ANIMALS[P.body].draw(o);
   const B = BODY[P.body] || BODY.kid;
   const look = { ...P.look, ...(o.outfit && o.outfit !== 'none' ? outfitLook(o.outfit, P.look) : {}) };
   if (P.look.outfit && (!o.outfit || o.outfit === 'none')) Object.assign(look, outfitLook(P.look.outfit, P.look));
